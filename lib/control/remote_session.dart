@@ -14,11 +14,18 @@ class SessionUpdate {
   final String? detail;
 }
 
+/// How a TV can blank its panel while audio or apps keep playing.
+enum PictureOffSupport { none, direct, menu }
+
 class CommandResult {
-  const CommandResult(this.ok, [this.detail]);
+  const CommandResult(this.ok, [this.detail]) : unconfirmed = false;
+
+  /// Sent, but the TV gave no sign it landed (e.g. key presses into a grid).
+  const CommandResult.unconfirmed(this.detail) : ok = true, unconfirmed = true;
 
   final bool ok;
   final String? detail;
+  final bool unconfirmed;
 }
 
 class SessionUpdates {
@@ -68,6 +75,14 @@ abstract class RemoteSession {
 
   /// Submits the focused TV text field.
   Future<CommandResult> textEnter() async => send(RemoteAction.select);
+
+  /// Whether this TV can turn its picture off; [none] hides the control.
+  PictureOffSupport get pictureOffSupport => PictureOffSupport.none;
+
+  /// Turns the TV picture off or back on. [menu] TVs only open their options.
+  Future<CommandResult> setPictureOff({required bool off}) async {
+    return const CommandResult(false, 'This TV cannot turn its picture off.');
+  }
 
   List<AppShortcut> get shortcuts => const [];
 
