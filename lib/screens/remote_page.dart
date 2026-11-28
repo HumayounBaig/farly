@@ -1304,6 +1304,8 @@ class _PairPanelState extends State<_PairPanel> {
             autofocus: true,
             maxLength: 6,
             textAlign: TextAlign.center,
+            // Gboard shows its number row on top for this type.
+            keyboardType: TextInputType.visiblePassword,
             textCapitalization: TextCapitalization.characters,
             autocorrect: false,
             enableSuggestions: false,
