@@ -1,0 +1,30 @@
+Farly turns your phone into the remote for the TVs on your Wi-Fi. Open it, tap scan, and pick your TV. No account, no cloud, no ads.
+
+ONE TAP TO FIND YOUR TV
+Farly looks for televisions on the Wi-Fi you are on. If a TV does not show up, add it by its address. TVs you save at home stay out of the way when you are on another network.
+
+A FULL REMOTE
+• D-pad, OK, back and home
+• Volume, mute and playback keys
+• Input and power keys where the TV supports them
+• A keyboard for TV search fields
+• Shortcuts that open apps like Netflix and YouTube on the TV
+
+WORKS WITH
+• Roku TVs and players
+• Samsung smart TVs
+• LG webOS TVs
+• Android TV and Google TV
+
+The scan also recognizes Apple TV, Chromecast, Sony Bravia and Broadlink hubs, and tells you plainly when Farly cannot control one yet.
+
+STAYS ON YOUR WI-FI
+Commands go straight from your phone to your TV over your own network. There is no Farly server. Farly does not collect, share or sell any data. The location permission is used only to read the Wi-Fi name, because Android shows it only to apps with that permission. Your location is never read or stored.
+
+MAC MENU BAR (COMING SOON)
+Share your saved TVs with the Farly Mac companion using a 6-digit code.
+
+FREE AND OPEN SOURCE
+Farly is MIT licensed. Read the code, report an issue or send a fix on GitHub.
+
+Roku, Samsung, LG, webOS, Android TV, Google TV, Apple TV, Chromecast, Sony, Bravia, Broadlink, Netflix and YouTube are trademarks of their owners. Farly is not affiliated with or endorsed by any of them.

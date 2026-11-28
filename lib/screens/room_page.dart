@@ -175,15 +175,6 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
                                     )
                             else
                               ..._deviceSection(context, onNetwork),
-                            if (room.devices.isNotEmpty) ...[
-                              const SizedBox(height: 14),
-                              _AllSavedButton(
-                                total: room.devices.length,
-                                elsewhere: room.devicesElsewhere.length,
-                                onPressed: () =>
-                                    _scaffoldKey.currentState?.openDrawer(),
-                              ),
-                            ],
                             if (room.notice != null) ...[
                               const SizedBox(height: 14),
                               _Notice(text: room.notice!),
@@ -367,44 +358,6 @@ class _Header extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _AllSavedButton extends StatelessWidget {
-  const _AllSavedButton({
-    required this.total,
-    required this.elsewhere,
-    required this.onPressed,
-  });
-
-  final int total;
-  final int elsewhere;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final detail = elsewhere == 0
-        ? (total == 1 ? '1 saved device' : '$total saved devices')
-        : elsewhere == 1
-        ? '$total saved · 1 on another Wi‑Fi'
-        : '$total saved · $elsewhere on other Wi‑Fi';
-    return FarlyListGroup(
-      children: [
-        FarlyListRow(
-          leading: const Icon(
-            Icons.folder_open_rounded,
-            color: FarlyColors.horizon,
-          ),
-          title: 'Saved TVs',
-          detail: detail,
-          trailing: const Icon(
-            Icons.chevron_right_rounded,
-            color: FarlyColors.mist,
-          ),
-          onTap: onPressed,
-        ),
-      ],
     );
   }
 }
@@ -979,6 +932,7 @@ class _AddressSheetState extends State<_AddressSheet> {
               controller: _address,
               hint: '192.168.1.20',
               icon: Icons.lan_outlined,
+              keyboard: TextInputType.visiblePassword,
             ),
             const SizedBox(height: 10),
             _Field(
@@ -1091,16 +1045,20 @@ class _Field extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.icon,
+    this.keyboard,
   });
 
   final TextEditingController controller;
   final String hint;
   final IconData icon;
+  final TextInputType? keyboard;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      keyboardType: keyboard,
+      autocorrect: keyboard == null,
       style: const TextStyle(color: FarlyColors.bone),
       cursorColor: FarlyColors.horizon,
       decoration: InputDecoration(

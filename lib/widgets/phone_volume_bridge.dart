@@ -12,7 +12,8 @@ class PhoneVolumeBridge with WidgetsBindingObserver {
 
   final ValueChanged<RemoteAction> onAction;
 
-  final _listener = VolumeButtonListener.instance;
+  // late: touching the instance throws on web, so only reach it once start() passes `supported`.
+  late final _listener = VolumeButtonListener.instance;
   var _active = false;
   Timer? _holdDelay;
   Timer? _repeat;

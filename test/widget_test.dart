@@ -25,7 +25,7 @@ Future<NetworkFingerprint?> _testNetwork() async => const NetworkFingerprint(
 );
 
 void main() {
-  testWidgets('empty-on-network home shows one Saved TVs entry', (tester) async {
+  testWidgets('empty-on-network home leaves saved TVs to the sidebar', (tester) async {
     await tester.pumpWidget(
       FarlyApp(
         readNetwork: () async => const NetworkFingerprint(
@@ -49,8 +49,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved TVs'), findsOneWidget);
-    expect(find.text('1 saved · 1 on another Wi‑Fi'), findsOneWidget);
+    expect(find.text('Saved TVs'), findsNothing);
+    expect(find.text('Nothing on this Wi‑Fi yet.'), findsOneWidget);
     expect(find.text('This Wi‑Fi'), findsOneWidget);
     expect(find.text('10.0.0.x'), findsNothing);
   });
@@ -230,7 +230,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Saved TVs'), findsOneWidget);
+    expect(find.byTooltip('All saved devices'), findsWidgets);
     expect(await store.readLastConnected(), isNull);
 
     await tester.tap(find.text('TCL C6K'));
@@ -300,12 +300,12 @@ void main() {
 
     expect(find.text('Cafe TV'), findsOneWidget);
     expect(find.text('Home TV'), findsNothing);
-    expect(find.text('Saved TVs'), findsOneWidget);
+    expect(find.byTooltip('All saved devices'), findsWidgets);
 
-    await tester.tap(find.text('Saved TVs'));
+    await tester.tap(find.byTooltip('All saved devices').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved TVs'), findsNWidgets(2)); // home row + drawer title
+    expect(find.text('Saved TVs'), findsOneWidget); // drawer title
     expect(find.text('Cafe · 1 here'), findsOneWidget);
     expect(find.text('On this Wi‑Fi'), findsNWidgets(2)); // home + drawer
     expect(find.text('Other Wi‑Fi'), findsOneWidget);
@@ -335,9 +335,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Saved TVs'));
+    await tester.tap(find.byTooltip('All saved devices'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved TVs'), findsNWidgets(2));
+    expect(find.text('Saved TVs'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(Drawer),
@@ -381,7 +381,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Saved TVs'));
+    await tester.tap(find.byTooltip('All saved devices'));
     await tester.pumpAndSettle();
     await tester.drag(
       find.descendant(
