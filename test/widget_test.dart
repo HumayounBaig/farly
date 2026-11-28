@@ -194,7 +194,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.bySemanticsLabel('All saved devices'), findsWidgets);
+    expect(find.byTooltip('All saved devices'), findsWidgets);
     expect(await store.readLastConnected(), isNull);
 
     await tester.tap(find.text('TCL C6K'));
@@ -264,9 +264,9 @@ void main() {
 
     expect(find.text('Cafe TV'), findsOneWidget);
     expect(find.text('Home TV'), findsNothing);
-    expect(find.bySemanticsLabel('All saved devices'), findsWidgets);
+    expect(find.byTooltip('All saved devices'), findsWidgets);
 
-    await tester.tap(find.bySemanticsLabel('All saved devices').first);
+    await tester.tap(find.byTooltip('All saved devices').first);
     await tester.pumpAndSettle();
 
     expect(find.text('All saved devices'), findsWidgets);

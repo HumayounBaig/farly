@@ -144,21 +144,9 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
                                   ? const _EmptyHorizon()
                                   : _EmptyOnNetwork(
                                       savedCount: room.devices.length,
-                                      onOpenSaved: () => _scaffoldKey
-                                          .currentState
-                                          ?.openDrawer(),
                                     )
                             else
                               ..._deviceSection(context, onNetwork),
-                            if (room.devices.isNotEmpty) ...[
-                              const SizedBox(height: 14),
-                              _AllSavedButton(
-                                total: room.devices.length,
-                                elsewhere: room.devicesElsewhere.length,
-                                onPressed: () => _scaffoldKey.currentState
-                                    ?.openDrawer(),
-                              ),
-                            ],
                             if (room.notice != null) ...[
                               const SizedBox(height: 14),
                               _Notice(text: room.notice!),
@@ -344,64 +332,10 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _AllSavedButton extends StatelessWidget {
-  const _AllSavedButton({
-    required this.total,
-    required this.elsewhere,
-    required this.onPressed,
-  });
-
-  final int total;
-  final int elsewhere;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final detail = elsewhere == 0
-        ? (total == 1 ? '1 saved device' : '$total saved devices')
-        : elsewhere == 1
-        ? '$total saved · 1 on another Wi‑Fi'
-        : '$total saved · $elsewhere on other Wi‑Fi';
-    return Pressable(
-      label: 'All saved devices',
-      onPressed: onPressed,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: FarlySurfaces.glass(radius: 20),
-        child: Row(
-          children: [
-            const Icon(Icons.folder_open_rounded, color: FarlyColors.horizon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'All saved devices',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(detail, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: FarlyColors.mist),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyOnNetwork extends StatelessWidget {
-  const _EmptyOnNetwork({
-    required this.savedCount,
-    required this.onOpenSaved,
-  });
+  const _EmptyOnNetwork({required this.savedCount});
 
   final int savedCount;
-  final VoidCallback onOpenSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -418,12 +352,6 @@ class _EmptyOnNetwork extends StatelessWidget {
               ? '1 saved device is on another network. Open the sidebar to delete or open it anyway.'
               : '$savedCount saved devices are on another network. Open the sidebar to delete or open them anyway.',
           style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 14),
-        FarlyPress(
-          label: 'All saved devices',
-          icon: Icons.folder_open_rounded,
-          onPressed: onOpenSaved,
         ),
       ],
     );
@@ -973,6 +901,7 @@ class _AddressSheetState extends State<_AddressSheet> {
               controller: _address,
               hint: '192.168.1.20',
               icon: Icons.lan_outlined,
+              keyboard: TextInputType.visiblePassword,
             ),
             const SizedBox(height: 10),
             _Field(
@@ -1085,16 +1014,20 @@ class _Field extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.icon,
+    this.keyboard,
   });
 
   final TextEditingController controller;
   final String hint;
   final IconData icon;
+  final TextInputType? keyboard;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      keyboardType: keyboard,
+      autocorrect: keyboard == null,
       style: const TextStyle(color: FarlyColors.bone),
       cursorColor: FarlyColors.horizon,
       decoration: InputDecoration(
