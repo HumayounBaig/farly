@@ -23,12 +23,17 @@ class RemoteController extends ChangeNotifier {
     SessionBuilder? sessions,
     this.relocate,
   }) : _device = device,
-       _onCredentials = onCredentials,
-       session = (sessions ?? buildSession)(device, onCredentials) {
+       _onCredentials = onCredentials {
+    // The session reports new pairing tokens here; keep our copy in step so a
+    // later save or rebind does not write the TV back without its token.
+    session = (sessions ?? buildSession)(device, (updated) {
+      _device = updated;
+      onCredentials(updated);
+    });
     feedbackLog.brands.add(device.brand.label);
   }
 
-  final RemoteSession session;
+  late final RemoteSession session;
   final CredentialSink _onCredentials;
   final DeviceRelocator? relocate;
 
@@ -122,7 +127,9 @@ class RemoteController extends ChangeNotifier {
       if (tried.contains(found!.host)) return;
       await _bindAndOpen(found.host!);
       if (_usable(phase)) {
-        _device = found.copyWith(
+        // Build on _device: [found] predates any token issued during this open.
+        _device = _device.copyWith(
+          host: found.host,
           hosts: mergeHostHistory(
             primary: found.host,
             newer: found.candidateHosts,
