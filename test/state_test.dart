@@ -54,6 +54,22 @@ void main() {
     expect(model.notice, contains('Local Network'));
   });
 
+  test('a token the TV issues while connecting is kept', () async {
+    final saved = <FarlyDevice>[];
+    late _PairingSession session;
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: saved.add,
+      sessions: (device, sink) => session = _PairingSession(device, sink),
+    );
+    await controller.connect();
+    expect(saved.last.token, 'tv-token');
+    expect(controller.device.token, 'tv-token');
+    // A reconnect rebinds the session; it must not lose the token.
+    expect(session.device.token, 'tv-token');
+    controller.dispose();
+  });
+
   test('a remote popped mid-send does not notify after dispose', () async {
     final controller = RemoteController(
       device: _tv,
@@ -333,6 +349,24 @@ class _HostAwareSession extends RemoteSession {
 
   @override
   Future<void> close() => _updates.close();
+}
+
+/// Gets a token from the TV during open, like Samsung or LG after Allow.
+class _PairingSession extends _RecordingSession {
+  _PairingSession(this.device, this.sink);
+
+  FarlyDevice device;
+  final CredentialSink sink;
+
+  @override
+  void rebind(FarlyDevice next) => device = next;
+
+  @override
+  Future<void> open() async {
+    device = device.copyWith(token: 'tv-token');
+    sink(device);
+    await super.open();
+  }
 }
 
 String _json(Map<String, dynamic> map) => jsonEncode(map);
