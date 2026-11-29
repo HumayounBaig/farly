@@ -70,6 +70,21 @@ void main() {
     controller.dispose();
   });
 
+  test('a token issued after the TV moved survives the relocate', () async {
+    final saved = <FarlyDevice>[];
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: saved.add,
+      sessions: (device, sink) => _PairingSession(device, sink, dead: _tv.host),
+      relocate: (device) async => _tv.copyWith(host: '192.168.1.80'),
+    );
+    await controller.connect();
+    expect(controller.device.host, '192.168.1.80');
+    expect(controller.device.token, 'tv-token');
+    expect(saved.last.token, 'tv-token');
+    controller.dispose();
+  });
+
   test('a remote popped mid-send does not notify after dispose', () async {
     final controller = RemoteController(
       device: _tv,
@@ -353,16 +368,20 @@ class _HostAwareSession extends RemoteSession {
 
 /// Gets a token from the TV during open, like Samsung or LG after Allow.
 class _PairingSession extends _RecordingSession {
-  _PairingSession(this.device, this.sink);
+  _PairingSession(this.device, this.sink, {this.dead});
 
   FarlyDevice device;
   final CredentialSink sink;
+  final String? dead;
 
   @override
   void rebind(FarlyDevice next) => device = next;
 
   @override
   Future<void> open() async {
+    if (device.host == dead) {
+      return _updates.add(const SessionUpdate(SessionPhase.failed));
+    }
     device = device.copyWith(token: 'tv-token');
     sink(device);
     await super.open();

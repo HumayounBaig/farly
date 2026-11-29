@@ -127,7 +127,9 @@ class RemoteController extends ChangeNotifier {
       if (tried.contains(found!.host)) return;
       await _bindAndOpen(found.host!);
       if (_usable(phase)) {
-        _device = found.copyWith(
+        // Build on _device: [found] predates any token issued during this open.
+        _device = _device.copyWith(
+          host: found.host,
           hosts: mergeHostHistory(
             primary: found.host,
             newer: found.candidateHosts,
