@@ -6,29 +6,15 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme/farly_colors.dart';
 import '../widgets/farly_list.dart';
 import '../widgets/site_links.dart';
-import '../widgets/storefront.dart';
 
 class SupportPage extends StatefulWidget {
-  const SupportPage({super.key, this.coffee});
-
-  /// Test seam; defaults to the App Store storefront check.
-  final Future<bool> Function()? coffee;
+  const SupportPage({super.key});
 
   @override
   State<SupportPage> createState() => _SupportPageState();
 }
 
 class _SupportPageState extends State<SupportPage> {
-  var _coffee = false;
-
-  @override
-  void initState() {
-    super.initState();
-    (widget.coffee ?? showCoffeeLink)().then((value) {
-      if (mounted) setState(() => _coffee = value);
-    }, onError: (Object _) {}); // unknown storefront: keep coffee hidden
-  }
-
   Future<void> _open(String url) async {
     var opened = false;
     try {
@@ -92,14 +78,6 @@ class _SupportPageState extends State<SupportPage> {
                   title: 'Tell a friend',
                   onTap: _copyLink,
                 ),
-                if (_coffee)
-                  FarlyListRow(
-                    leading: icon(Icons.coffee_rounded),
-                    title: 'Buy me a coffee',
-                    onTap: () => _open(
-                      'https://humayounbaig.github.io/farly/coffee.html',
-                    ),
-                  ),
               ],
             ),
           ],

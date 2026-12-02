@@ -49,17 +49,8 @@ void main() {
     expect(find.byType(SupportPage), findsOneWidget);
     expect(find.text('Star on GitHub'), findsOneWidget);
     expect(find.text('Tell a friend'), findsOneWidget);
-    expect(find.text('Buy me a coffee'), findsNothing); // not a US storefront
-  });
-
-  testWidgets('coffee link shows only when the storefront allows it', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(home: SupportPage(coffee: () async => true)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Buy me a coffee'), findsOneWidget);
+    // Tips stay on the website until in-app purchase tips exist.
+    expect(find.text('Buy me a coffee'), findsNothing);
   });
 
   group('check-in', () {
