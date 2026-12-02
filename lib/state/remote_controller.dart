@@ -92,10 +92,12 @@ class RemoteController extends ChangeNotifier {
       return _refreshing ?? Future<void>.value();
     }
     _quiet = true;
-    return _refreshing = _openAcrossHosts(allowRelocate: true).whenComplete(() {
-      _quiet = false;
-      _refreshing = null;
-    });
+    return _refreshing = _openAcrossHosts(allowRelocate: true)
+        .catchError((Object _) {})
+        .whenComplete(() {
+          _quiet = false;
+          _refreshing = null;
+        });
   }
 
   Future<void> _recoverAfterDrop() async {
@@ -214,7 +216,8 @@ class RemoteController extends ChangeNotifier {
 
   Future<void> send(RemoteAction action) async {
     if (_disposed) return;
-    await _refreshing; // a press during a resume reopen waits, then goes out
+    // A press during a resume reopen waits (briefly), then goes out.
+    await _refreshing?.timeout(const Duration(seconds: 5), onTimeout: () {});
     if (_disposed) return;
     if (!_readyForKeys(
       pairingMessage: 'Enter the code shown on the TV first.',

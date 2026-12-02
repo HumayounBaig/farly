@@ -66,7 +66,6 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   var _editing = false;
   var _resumeRetrying = false;
   DateTime? _wentAway;
-  var _graceAsked = false;
   late final PhoneVolumeBridge _phoneVolume = PhoneVolumeBridge(
     onAction: (action) {
       if (_editing) return;
@@ -87,26 +86,27 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(BackgroundGrace.end());
-      final away = _wentAway;
-      _wentAway = null;
-      // A short hop keeps the socket; a longer one may have killed it. With
-      // iOS's ~30 s grace the socket lives (and reports its own drops) longer.
-      final keepFor = Duration(seconds: _graceAsked ? 25 : 5);
-      _graceAsked = false;
-      if (away != null && DateTime.now().difference(away) > keepFor) {
-        unawaited(_remote.refreshAfterBackground());
-      }
+      unawaited(_refreshOnResume());
       unawaited(_retryOnResume());
     } else if (state == AppLifecycleState.hidden) {
-      if (_wentAway == null && _remote.phase == SessionPhase.ready) {
-        _graceAsked = BackgroundGrace.supported;
-        unawaited(BackgroundGrace.begin());
-      }
       _wentAway ??= DateTime.now();
       // Backing out of the TV menu when the app is minimized.
       unawaited(_remote.sendAutoBack());
     }
+  }
+
+  /// A short hop keeps the socket; a longer one may have killed it. On iOS the
+  /// socket lives through the ~30 s grace unless iOS cut it short.
+  Future<void> _refreshOnResume() async {
+    final away = _wentAway;
+    _wentAway = null;
+    if (away == null) return;
+    final gone = DateTime.now().difference(away);
+    final stale = BackgroundGrace.supported
+        ? await BackgroundGrace.takeExpired() ||
+              gone > const Duration(seconds: 25)
+        : gone > const Duration(seconds: 5);
+    if (stale && mounted) await _remote.refreshAfterBackground();
   }
 
   Future<void> _retryOnResume() async {
@@ -143,7 +143,6 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(BackgroundGrace.end());
     unawaited(_phoneVolume.stop());
     _remote.removeListener(_rememberWhenReady);
     final remote = _remote;

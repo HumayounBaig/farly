@@ -1,23 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Asks iOS for its short background grace period (about 30 s, then iOS
-/// suspends us anyway) so a quick app switch keeps the TV socket open.
+/// iOS gives the app a short background grace period (about 30 s, started in
+/// AppDelegate) so a quick app switch keeps the TV socket open.
 class BackgroundGrace {
   static const _channel = MethodChannel('app.getfarly.farly/background');
 
-  /// Only iOS suspends us right away; elsewhere this is a no-op.
+  /// Only iOS suspends us right away; elsewhere there is no grace.
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-  static Future<void> begin() => _call('begin');
-
-  static Future<void> end() => _call('end');
-
-  static Future<void> _call(String method) async {
-    if (!supported) return;
+  /// Whether iOS ended the grace (and likely suspended us) while we were away.
+  static Future<bool> takeExpired() async {
+    if (!supported) return false;
     try {
-      await _channel.invokeMethod<void>(method);
-    } catch (_) {}
+      return await _channel.invokeMethod<bool>('takeExpired') ?? false;
+    } catch (_) {
+      return true; // unknown: assume the socket may be dead
+    }
   }
 }
