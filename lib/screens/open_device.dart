@@ -5,17 +5,18 @@ import '../state/remote_controller.dart';
 import '../state/room_model.dart';
 import '../storage/layout_store.dart';
 import '../storage/shortcut_store.dart';
+import '../widgets/support_sheet.dart';
 import 'climate_page.dart';
 import 'remote_page.dart';
 
-void openDevice(
+Future<void> openDevice(
   BuildContext context,
   FarlyDevice device, {
   required RoomModel room,
   SessionBuilder? sessions,
   ShortcutStore? shortcuts,
   LayoutStore? layout,
-}) {
+}) async {
   final page = device.kind == DeviceKind.climate
       ? ClimatePage(device: device)
       : RemotePage(
@@ -25,5 +26,13 @@ void openDevice(
           shortcuts: shortcuts,
           layout: layout,
         );
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  final prompt = room.supportPrompt;
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  if (prompt == null || !room.connectedRealTv) return;
+  await Future<void>.delayed(prompt.delay);
+  if (!context.mounted) return;
+  // Not while a sheet, dialog, drawer or another page is open.
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isCurrent || route.willHandlePopInternally) return;
+  if (await prompt.claim() && context.mounted) await showSupportSheet(context);
 }

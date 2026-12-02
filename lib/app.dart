@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/room_page.dart';
 import 'state/remote_controller.dart';
 import 'state/room_model.dart';
+import 'state/support_prompt.dart';
 import 'storage/device_store.dart';
 import 'storage/layout_store.dart';
 import 'storage/shortcut_store.dart';
@@ -18,6 +19,7 @@ class FarlyApp extends StatefulWidget {
     this.sessions,
     this.shortcuts,
     this.layout,
+    this.supportPrompt,
   });
 
   final DeviceStore? store;
@@ -26,6 +28,7 @@ class FarlyApp extends StatefulWidget {
   final SessionBuilder? sessions;
   final ShortcutStore? shortcuts;
   final LayoutStore? layout;
+  final SupportPrompt? supportPrompt;
 
   @override
   State<FarlyApp> createState() => _FarlyAppState();
@@ -36,7 +39,7 @@ class _FarlyAppState extends State<FarlyApp> {
     store: widget.store ?? PreferencesDeviceStore(),
     scanDevices: widget.scanDevices,
     readNetwork: widget.readNetwork,
-  );
+  )..supportPrompt = widget.supportPrompt;
 
   @override
   void initState() {

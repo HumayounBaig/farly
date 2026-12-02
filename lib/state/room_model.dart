@@ -6,6 +6,7 @@ import '../models/farly_device.dart';
 import '../storage/device_store.dart';
 import '../sync/device_sync.dart';
 import 'device_merge.dart';
+import 'support_prompt.dart';
 import 'feedback_log.dart';
 
 typedef NetworkReader = Future<NetworkFingerprint?> Function();
@@ -34,6 +35,10 @@ class RoomModel extends ChangeNotifier {
   String? lastConnectedId;
   Map<String, String> lastConnectedByNetwork = const {};
   NetworkFingerprint? network;
+
+  /// A real TV (not the preview) has reached ready this launch.
+  bool connectedRealTv = false;
+  SupportPrompt? supportPrompt;
   FarlyDevice? _autoOpen;
   var _scannedThisSession = false;
 
@@ -334,6 +339,7 @@ class RoomModel extends ChangeNotifier {
   /// Remembers the device whose remote just connected, for this Wi-Fi.
   Future<void> markConnected(FarlyDevice device) async {
     if (device.brand == DeviceBrand.preview) return;
+    connectedRealTv = true;
     if (network == null) {
       try {
         network = await _readNetwork();
