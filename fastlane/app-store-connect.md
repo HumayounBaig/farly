@@ -43,7 +43,7 @@ Answer **None / No** to every question: no violence, sexual content, profanity, 
 ## Version 1.0
 
 - **What's New:** `release_notes.txt` (not shown for a first release).
-- **Build:** pick the latest TestFlight build (1.0.0, 202611295, or newer after #25).
+- **Build:** pick the latest TestFlight build (1.0.0 (202611296) or newer).
 - **Release:** "Manually release this version" lets you choose the day it goes live after approval.
 
 ## Before you press Submit
