@@ -68,3 +68,6 @@ footer a { color: var(--muted); margin-right: 16px; }
 .about p { margin: 0 0 10px; color: var(--muted); }
 .about .links a { margin-right: 18px; }
 @media (max-width: 760px) { .about { flex-direction: column; align-items: flex-start; } }
+/* Coffee and thank-you pages: tidy the button rows inside .doc */
+.tip .btn { margin: 8px 12px 0 0; }
+.tip .actions { margin-top: 24px; }
