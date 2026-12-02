@@ -12,6 +12,7 @@ import '../sync/device_sync.dart';
 import '../sync/sync_client.dart';
 import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
+import '../widgets/site_links.dart';
 import '../widgets/farly_list.dart';
 import '../widgets/device_glyph.dart';
 import '../widgets/farly_mark.dart';
@@ -219,6 +220,7 @@ class _CompanionPageState extends State<CompanionPage> {
           label: 'Import from phone',
           onPressed: () => unawaited(_importFromPhone()),
         ),
+        const SiteLinks(),
       ],
     );
   }
