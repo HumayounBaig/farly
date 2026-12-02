@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import Network
+import StoreKit
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -46,6 +47,8 @@ class AppDelegate: FlutterAppDelegate {
       case "ensureLocalNetwork":
         self?.triggerLocalNetworkPermission()
         result(nil)
+      case "storefront":
+        result(SKPaymentQueue.default().storefront?.countryCode)
       case "getMenuBarIconStyle":
         result(MenuBarIconStyle.current.rawValue)
       case "setMenuBarIconStyle":

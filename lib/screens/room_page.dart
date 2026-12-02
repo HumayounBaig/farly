@@ -24,6 +24,7 @@ import '../widgets/edit_device_sheet.dart';
 import '../widgets/farly_list.dart';
 import '../widgets/share_devices_sheet.dart';
 import 'feedback_page.dart';
+import 'support_page.dart';
 import 'open_device.dart';
 
 class RoomPage extends StatefulWidget {
@@ -117,6 +118,15 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
         onShareWithMac: () {
           Navigator.pop(context);
           unawaited(showShareDevicesSheet(context, room));
+        },
+        onSupport: () {
+          Navigator.pop(context);
+          unawaited(
+            Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const SupportPage()),
+            ),
+          );
         },
         onFeedback: () {
           Navigator.pop(context);
@@ -404,6 +414,7 @@ class _SavedDevicesDrawer extends StatelessWidget {
     required this.onEdit,
     required this.onForget,
     required this.onShareWithMac,
+    required this.onSupport,
     required this.onFeedback,
   });
 
@@ -412,6 +423,7 @@ class _SavedDevicesDrawer extends StatelessWidget {
   final ValueChanged<FarlyDevice> onEdit;
   final ValueChanged<FarlyDevice> onForget;
   final VoidCallback onShareWithMac;
+  final VoidCallback onSupport;
   final VoidCallback onFeedback;
 
   @override
@@ -503,6 +515,14 @@ class _SavedDevicesDrawer extends StatelessWidget {
                           muted: total == 0,
                           onTap: total == 0 ? null : onShareWithMac,
                         ),
+                      FarlyListRow(
+                        leading: const Icon(
+                          Icons.favorite_border_rounded,
+                          color: FarlyColors.mist,
+                        ),
+                        title: 'Support Farly',
+                        onTap: onSupport,
+                      ),
                       FarlyListRow(
                         leading: const Icon(
                           Icons.feedback_outlined,

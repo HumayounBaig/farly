@@ -1,4 +1,5 @@
 import Flutter
+import StoreKit
 import UIKit
 
 @main
@@ -28,6 +29,9 @@ import UIKit
       name: "app.getfarly.farly/background",
       binaryMessenger: engineBridge.applicationRegistrar.messenger())
     channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "storefront" {
+        return result(SKPaymentQueue.default().storefront?.countryCode)
+      }
       guard call.method == "takeExpired" else { return result(FlutterMethodNotImplemented) }
       // Whether iOS ended the grace before we came back (sockets may be dead).
       result(self?.graceExpired ?? false)
