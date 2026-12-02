@@ -17,6 +17,7 @@ import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
 import '../widgets/arrange_row.dart';
 import '../widgets/farly_list.dart';
+import '../widgets/background_grace.dart';
 import '../widgets/bottom_aligned.dart';
 import '../widgets/device_glyph.dart';
 import '../widgets/edit_shortcut_sheet.dart';
@@ -64,6 +65,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   RemoteLayout _layout = RemoteLayout.defaults;
   var _editing = false;
   var _resumeRetrying = false;
+  DateTime? _wentAway;
   late final PhoneVolumeBridge _phoneVolume = PhoneVolumeBridge(
     onAction: (action) {
       if (_editing) return;
@@ -84,8 +86,20 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(BackgroundGrace.end());
+      final away = _wentAway;
+      _wentAway = null;
+      // A short hop keeps the socket; a longer one may have killed it.
+      if (away != null &&
+          DateTime.now().difference(away) > const Duration(seconds: 5)) {
+        unawaited(_remote.refreshAfterBackground());
+      }
       unawaited(_retryOnResume());
     } else if (state == AppLifecycleState.hidden) {
+      _wentAway ??= DateTime.now();
+      if (_remote.phase == SessionPhase.ready) {
+        unawaited(BackgroundGrace.begin());
+      }
       // Backing out of the TV menu when the app is minimized.
       unawaited(_remote.sendAutoBack());
     }
@@ -125,6 +139,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(BackgroundGrace.end());
     unawaited(_phoneVolume.stop());
     _remote.removeListener(_rememberWhenReady);
     final remote = _remote;

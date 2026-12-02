@@ -282,6 +282,57 @@ void main() {
       controller.dispose();
     },
   );
+
+  test('refreshAfterBackground reopens a socket session without a connecting flash',
+      () async {
+    final session = _SocketSession();
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: (_) {},
+      sessions: (device, sink) => session,
+    );
+    await controller.connect();
+    final phases = <SessionPhase>[];
+    controller.addListener(() => phases.add(controller.phase));
+    final refresh = controller.refreshAfterBackground();
+    await controller.send(RemoteAction.up); // waits for the reopen
+    await refresh;
+    expect(session.retries, 1);
+    expect(phases, isNot(contains(SessionPhase.connecting)));
+    expect(controller.phase, SessionPhase.ready);
+    expect(session.sent, [RemoteAction.up]);
+    controller.dispose();
+  });
+
+  test('refreshAfterBackground leaves HTTP sessions alone', () async {
+    final session = _RecordingSession();
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: (_) {},
+      sessions: (device, sink) => session,
+    );
+    await controller.connect();
+    await controller.refreshAfterBackground();
+    expect(session.sent, isEmpty);
+    expect(controller.phase, SessionPhase.ready);
+    controller.dispose();
+  });
+}
+
+/// Like a websocket session: retry() closes the old socket and reopens.
+class _SocketSession extends _RecordingSession {
+  var retries = 0;
+
+  @override
+  bool get canRetry => true;
+
+  @override
+  Future<void> retry() async {
+    retries++;
+    _updates.add(const SessionUpdate(SessionPhase.connecting));
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    await open();
+  }
 }
 
 class _RecordingSession extends RemoteSession {

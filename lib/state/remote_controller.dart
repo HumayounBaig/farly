@@ -46,6 +46,9 @@ class RemoteController extends ChangeNotifier {
   var _opening = false;
   var _recoveryUsed = false;
   var _wasReady = false;
+  // True while a resume reopen runs: keeps the pad up instead of "Connecting".
+  var _quiet = false;
+  Future<void>? _refreshing;
   var _pictureIsOff = false;
 
   /// True after a direct Picture off (LG) until it is undone or we reconnect.
@@ -53,6 +56,7 @@ class RemoteController extends ChangeNotifier {
 
   Future<void> connect() async {
     _subscription = session.updates.listen((update) {
+      if (_quiet && update.phase == SessionPhase.connecting) return;
       phase = update.phase;
       detail = update.detail;
       feedbackLog.add(
@@ -74,6 +78,24 @@ class RemoteController extends ChangeNotifier {
       }
     });
     await _openAcrossHosts(allowRelocate: true);
+  }
+
+  /// After the app was backgrounded, reopen a socket-based session now: iOS
+  /// suspends the app and the TV socket dies silently while [phase] stays
+  /// ready. Tries the saved host first; the rescan only runs if that fails.
+  /// HTTP sessions (Roku) have no socket to lose and are left alone.
+  Future<void> refreshAfterBackground() {
+    if (_disposed ||
+        _opening ||
+        !session.canRetry ||
+        (phase != SessionPhase.ready && phase != SessionPhase.limited)) {
+      return _refreshing ?? Future<void>.value();
+    }
+    _quiet = true;
+    return _refreshing = _openAcrossHosts(allowRelocate: true).whenComplete(() {
+      _quiet = false;
+      _refreshing = null;
+    });
   }
 
   Future<void> _recoverAfterDrop() async {
@@ -153,11 +175,14 @@ class RemoteController extends ChangeNotifier {
     );
     _device = next;
     session.rebind(next);
-    phase = SessionPhase.connecting;
-    detail ??= 'Connecting';
-    _notify();
+    if (!_quiet) {
+      phase = SessionPhase.connecting;
+      detail ??= 'Connecting';
+      _notify();
+    }
     try {
-      await session.open();
+      // retry() closes the stale socket first; open() alone would leak it.
+      await (_quiet ? session.retry() : session.open());
     } catch (_) {
       phase = SessionPhase.failed;
       detail = 'Could not open a connection.';
@@ -188,6 +213,8 @@ class RemoteController extends ChangeNotifier {
   }
 
   Future<void> send(RemoteAction action) async {
+    if (_disposed) return;
+    await _refreshing; // a press during a resume reopen waits, then goes out
     if (_disposed) return;
     if (!_readyForKeys(
       pairingMessage: 'Enter the code shown on the TV first.',
