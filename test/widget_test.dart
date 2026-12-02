@@ -309,6 +309,10 @@ void main() {
     expect(find.text('Cafe · 1 here'), findsOneWidget);
     expect(find.text('On this Wi‑Fi'), findsNWidgets(2)); // home + drawer
     expect(find.text('Other Wi‑Fi'), findsOneWidget);
+    // Privacy policy and the rest of the site are one tap away.
+    for (final link in ['Website', 'Privacy', 'Terms', 'Support']) {
+      expect(find.text(link), findsOneWidget);
+    }
     expect(find.text('Cafe TV'), findsWidgets);
     expect(find.text('Home TV'), findsOneWidget);
     expect(find.text('Saved on Home'), findsOneWidget);

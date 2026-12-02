@@ -11,6 +11,7 @@ import '../storage/layout_store.dart';
 import '../storage/shortcut_store.dart';
 import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
+import '../widgets/site_links.dart';
 import '../widgets/bottom_aligned.dart';
 import '../widgets/device_glyph.dart';
 import '../widgets/farly_backdrop.dart';
@@ -512,6 +513,10 @@ class _SavedDevicesDrawer extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: SiteLinks(),
                 ),
               ],
             );
