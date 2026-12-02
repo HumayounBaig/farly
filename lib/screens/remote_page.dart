@@ -66,6 +66,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   var _editing = false;
   var _resumeRetrying = false;
   DateTime? _wentAway;
+  var _graceAsked = false;
   late final PhoneVolumeBridge _phoneVolume = PhoneVolumeBridge(
     onAction: (action) {
       if (_editing) return;
@@ -89,17 +90,20 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       unawaited(BackgroundGrace.end());
       final away = _wentAway;
       _wentAway = null;
-      // A short hop keeps the socket; a longer one may have killed it.
-      if (away != null &&
-          DateTime.now().difference(away) > const Duration(seconds: 5)) {
+      // A short hop keeps the socket; a longer one may have killed it. With
+      // iOS's ~30 s grace the socket lives (and reports its own drops) longer.
+      final keepFor = Duration(seconds: _graceAsked ? 25 : 5);
+      _graceAsked = false;
+      if (away != null && DateTime.now().difference(away) > keepFor) {
         unawaited(_remote.refreshAfterBackground());
       }
       unawaited(_retryOnResume());
     } else if (state == AppLifecycleState.hidden) {
-      _wentAway ??= DateTime.now();
-      if (_remote.phase == SessionPhase.ready) {
+      if (_wentAway == null && _remote.phase == SessionPhase.ready) {
+        _graceAsked = BackgroundGrace.supported;
         unawaited(BackgroundGrace.begin());
       }
+      _wentAway ??= DateTime.now();
       // Backing out of the TV menu when the app is minimized.
       unawaited(_remote.sendAutoBack());
     }

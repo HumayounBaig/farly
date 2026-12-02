@@ -6,12 +6,16 @@ import 'package:flutter/services.dart';
 class BackgroundGrace {
   static const _channel = MethodChannel('app.getfarly.farly/background');
 
+  /// Only iOS suspends us right away; elsewhere this is a no-op.
+  static bool get supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   static Future<void> begin() => _call('begin');
 
   static Future<void> end() => _call('end');
 
   static Future<void> _call(String method) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+    if (!supported) return;
     try {
       await _channel.invokeMethod<void>(method);
     } catch (_) {}
