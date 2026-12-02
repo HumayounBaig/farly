@@ -50,3 +50,12 @@ Answer **None / No** to every question: no violence, sexual content, profanity, 
 
 - README notes a Paris company already uses the Farly name. Check the trademark first.
 - Try the latest build on a real iPhone with a real TV, including switching to another app and back (PR #25).
+
+## Mac (macOS 1.0.0)
+
+Same app record as iOS, so name, subtitle, category, age rating, App Privacy, content rights, price and availability are shared.
+
+- Listing text: `metadata/macos/en-US/` (Mac-specific description, keywords, promotional text).
+- Screenshots: `screenshots/en-US/mac-*` (2880x1800), made from real menu bar panel captures on a brand backdrop. The Wi-Fi name and TV address are blurred.
+- Review notes: explain the menu bar panel, Scan / Add IP / Import from phone, and that the remote needs a real TV on the network.
+- Build: 1.0.0 (202611296). Release: manual.

@@ -1,0 +1,1 @@
+First release. Control your TV from the menu bar, and import saved TVs from your iPhone.

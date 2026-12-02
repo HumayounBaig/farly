@@ -1,0 +1,27 @@
+Farly puts a TV remote in your Mac menu bar. Click the Farly icon, pick your TV, and control it without reaching for the remote. No account, no cloud, no ads.
+
+FIND YOUR TV
+Farly scans the Wi-Fi your Mac is on for televisions. If a TV does not show up, add it by its address.
+
+A REMOTE IN THE MENU BAR
+• D-pad, OK, back, home and menu
+• Volume and power
+• A keyboard for TV search fields, typed from your Mac
+• A floating panel you can resize, with a monotone or color menu bar icon
+
+WORKS WITH
+• Roku TVs and players
+• Samsung smart TVs
+• LG webOS TVs
+• Android TV and Google TV
+
+BRING YOUR TVS FROM IPHONE
+Already use Farly on iPhone? Choose Share with Mac on the phone, then Import from phone on the Mac and enter the 6-digit code. Your saved TVs come across over your own Wi-Fi.
+
+STAYS ON YOUR WI-FI
+Commands go straight from your Mac to your TV over your own network. There is no Farly server, and Farly does not collect any data.
+
+FREE AND OPEN SOURCE
+Farly is MIT licensed. Read the code, report an issue or send a fix on GitHub.
+
+Roku, Samsung, LG, webOS, Android TV and Google TV are trademarks of their owners. Farly is not affiliated with or endorsed by any of them.
