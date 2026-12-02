@@ -222,7 +222,7 @@ class RemoteController extends ChangeNotifier {
     // A TV that slept (voice command, timer) drops its socket; one quick
     // reconnect to the saved address beats refusing the press. No rescan: a
     // sleeping TV does not answer one, and Try again still does that.
-    if (phase == SessionPhase.failed && !_opening) {
+    if (phase == SessionPhase.failed && !_opening && session.canRetry) {
       _recoveryUsed = true; // a failed press must not also start a rescan
       await _openAcrossHosts(allowRelocate: false);
       if (_disposed) return;

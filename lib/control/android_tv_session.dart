@@ -384,7 +384,11 @@ class AndroidTvSession extends RemoteSession {
     if (code == null) {
       return const CommandResult(false, 'This button is not on this TV.');
     }
-    return link.send(atvKeyInject(code))
+    final sent = link.send(atvKeyInject(code));
+    // Assume the wake worked so the next Power can turn the TV off even if
+    // its remote_start report is missed.
+    if (sent && code == atvKeyWakeup) _tvOn = true;
+    return sent
         ? const CommandResult(true)
         : const CommandResult(false, 'The key did not reach the TV.');
   }

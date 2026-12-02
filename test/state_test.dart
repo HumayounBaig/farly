@@ -287,7 +287,7 @@ void main() {
       () async {
     final opened = <String>[];
     var rescans = 0;
-    final session = _HostAwareSession(opened);
+    final session = _HostAwareSession(opened)..canRetry = true;
     final controller = RemoteController(
       device: _tv.copyWith(host: '192.168.1.80'),
       onCredentials: (_) {},
@@ -315,7 +315,7 @@ void main() {
   test('a press while the TV is still asleep tries once and sends nothing',
       () async {
     final opened = <String>[];
-    final session = _HostAwareSession(opened);
+    final session = _HostAwareSession(opened)..canRetry = true;
     final controller = RemoteController(
       device: _tv.copyWith(host: '192.168.1.99'),
       onCredentials: (_) {},
@@ -458,6 +458,10 @@ class _HostAwareSession extends RemoteSession {
 
   final sent = <RemoteAction>[];
   var asleep = false;
+
+  /// Socket sessions (Android TV, Samsung, LG) reconnect on a press.
+  @override
+  bool canRetry = false;
 
   void emit(SessionUpdate update) => _updates.add(update);
 
