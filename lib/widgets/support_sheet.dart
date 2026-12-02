@@ -20,7 +20,7 @@ Future<void> showSupportSheet(BuildContext context) {
             Text('Enjoying Farly?', style: Theme.of(sheet).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'It is free and open source. A rating or a coffee keeps it going.',
+              'It is free, open source and has no ads. A rating or a kind word helps it grow.',
               style: Theme.of(sheet).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),

@@ -26,7 +26,7 @@ class _SupportPageState extends State<SupportPage> {
     super.initState();
     (widget.coffee ?? showCoffeeLink)().then((value) {
       if (mounted) setState(() => _coffee = value);
-    });
+    }, onError: (Object _) {}); // unknown storefront: keep coffee hidden
   }
 
   Future<void> _open(String url) async {
