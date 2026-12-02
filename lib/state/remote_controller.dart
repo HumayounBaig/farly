@@ -219,6 +219,14 @@ class RemoteController extends ChangeNotifier {
     // A press during a resume reopen waits (briefly), then goes out.
     await _refreshing?.timeout(const Duration(seconds: 5), onTimeout: () {});
     if (_disposed) return;
+    // A TV that slept (voice command, timer) drops its socket; one quick
+    // reconnect to the saved address beats refusing the press. No rescan: a
+    // sleeping TV does not answer one, and Try again still does that.
+    if (phase == SessionPhase.failed && !_opening && session.canRetry) {
+      _recoveryUsed = true; // a failed press must not also start a rescan
+      await _openAcrossHosts(allowRelocate: false);
+      if (_disposed) return;
+    }
     if (!_readyForKeys(
       pairingMessage: 'Enter the code shown on the TV first.',
     )) {
