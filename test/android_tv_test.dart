@@ -77,17 +77,17 @@ void main() {
   });
 
   test('key inject reports the foreground app package', () {
-    final inject = (ProtoWriter()..message(
-          20,
-          ProtoWriter()
-            ..message(
-              1,
-              ProtoWriter()
-                ..varint(1, 4)
-                ..string(12, 'com.google.android.youtube.tv'),
-            ),
-        ))
-        .toBytes();
+    final inject =
+        (ProtoWriter()..message(
+              20,
+              ProtoWriter()..message(
+                1,
+                ProtoWriter()
+                  ..varint(1, 4)
+                  ..string(12, 'com.google.android.youtube.tv'),
+              ),
+            ))
+            .toBytes();
     final event = parseAtvRemote(inject) as AtvImeFocusEvent;
     expect(event.appPackage, 'com.google.android.youtube.tv');
     expect(event.fromKeyInject, isTrue);
@@ -364,6 +364,24 @@ void main() {
     return session;
   }
 
+  test('power wakes a TV in standby and toggles one that is on', () async {
+    final tv = await _FakeTv.start();
+    addTearDown(tv.stop);
+    tv.started = 0;
+    final asleep = await pairedSession(tv);
+    await asleep.send(RemoteAction.power);
+    await tv.waitForKeys(1);
+    expect(tv.keys, [atvKeyWakeup]);
+    await asleep.close();
+
+    tv.started = 1;
+    final awake = await pairedSession(tv);
+    await awake.send(RemoteAction.power);
+    await tv.waitForKeys(2);
+    expect(tv.keys, [atvKeyWakeup, 26]);
+    await awake.close();
+  });
+
   test('typing with no IME field sends keys immediately', () async {
     final tv = await _FakeTv.start();
     addTearDown(tv.stop);
@@ -536,6 +554,7 @@ class _FakeTv {
   Uint8List? imeFocus; // sent right after start, e.g. a focused text field
   final _trusted = <String>{};
   var pingAnswered = false;
+  var started = 1; // remote_start.started; 0 = network standby
   int? activeReply;
   late String code;
   late String wrongCode;
@@ -656,7 +675,13 @@ class _FakeTv {
           );
           socket.add(
             atvFrame(
-              (ProtoWriter()..message(40, ProtoWriter()..varint(1, 1)))
+              (ProtoWriter()..message(
+                    40,
+                    // proto3 leaves started=false out, as a real TV does.
+                    started == 0
+                        ? ProtoWriter()
+                        : (ProtoWriter()..varint(1, started)),
+                  ))
                   .toBytes(),
             ),
           );

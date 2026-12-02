@@ -17,6 +17,7 @@ import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
 import '../widgets/arrange_row.dart';
 import '../widgets/farly_list.dart';
+import '../widgets/background_grace.dart';
 import '../widgets/bottom_aligned.dart';
 import '../widgets/device_glyph.dart';
 import '../widgets/edit_shortcut_sheet.dart';
@@ -64,6 +65,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   RemoteLayout _layout = RemoteLayout.defaults;
   var _editing = false;
   var _resumeRetrying = false;
+  DateTime? _wentAway;
   late final PhoneVolumeBridge _phoneVolume = PhoneVolumeBridge(
     onAction: (action) {
       if (_editing) return;
@@ -84,11 +86,27 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshOnResume());
       unawaited(_retryOnResume());
     } else if (state == AppLifecycleState.hidden) {
+      _wentAway ??= DateTime.now();
       // Backing out of the TV menu when the app is minimized.
       unawaited(_remote.sendAutoBack());
     }
+  }
+
+  /// A short hop keeps the socket; a longer one may have killed it. On iOS the
+  /// socket lives through the ~30 s grace unless iOS cut it short.
+  Future<void> _refreshOnResume() async {
+    final away = _wentAway;
+    _wentAway = null;
+    if (away == null) return;
+    final gone = DateTime.now().difference(away);
+    final stale = BackgroundGrace.supported
+        ? await BackgroundGrace.takeExpired() ||
+              gone > const Duration(seconds: 25)
+        : gone > const Duration(seconds: 5);
+    if (stale && mounted) await _remote.refreshAfterBackground();
   }
 
   Future<void> _retryOnResume() async {

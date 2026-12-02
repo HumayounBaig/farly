@@ -282,6 +282,104 @@ void main() {
       controller.dispose();
     },
   );
+
+  test('a press after the TV slept reconnects to the saved host, then sends',
+      () async {
+    final opened = <String>[];
+    var rescans = 0;
+    final session = _HostAwareSession(opened)..canRetry = true;
+    final controller = RemoteController(
+      device: _tv.copyWith(host: '192.168.1.80'),
+      onCredentials: (_) {},
+      sessions: (device, sink) => session..rebind(device),
+      relocate: (_) async {
+        rescans++;
+        return null;
+      },
+    );
+    await controller.connect();
+    session.asleep = true;
+    session.emit(const SessionUpdate(SessionPhase.failed));
+    await pumpEventQueue();
+    expect(controller.phase, SessionPhase.failed);
+    session.asleep = false;
+    final rescansBefore = rescans; // the automatic drop recovery may have run
+    await controller.send(RemoteAction.power);
+    expect(rescans, rescansBefore);
+    expect(opened.last, '192.168.1.80');
+    expect(controller.phase, SessionPhase.ready);
+    expect(session.sent, [RemoteAction.power]);
+    controller.dispose();
+  });
+
+  test('a press while the TV is still asleep tries once and sends nothing',
+      () async {
+    final opened = <String>[];
+    final session = _HostAwareSession(opened)..canRetry = true;
+    final controller = RemoteController(
+      device: _tv.copyWith(host: '192.168.1.99'),
+      onCredentials: (_) {},
+      sessions: (device, sink) => session..rebind(device),
+    );
+    await controller.connect();
+    final before = opened.length;
+    await controller.send(RemoteAction.power);
+    expect(opened.length, before + 1);
+    expect(controller.phase, SessionPhase.failed);
+    expect(session.sent, isEmpty);
+    controller.dispose();
+  });
+
+  test('refreshAfterBackground reopens a socket session without a connecting flash',
+      () async {
+    final session = _SocketSession();
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: (_) {},
+      sessions: (device, sink) => session,
+    );
+    await controller.connect();
+    final phases = <SessionPhase>[];
+    controller.addListener(() => phases.add(controller.phase));
+    final refresh = controller.refreshAfterBackground();
+    await controller.send(RemoteAction.up); // waits for the reopen
+    await refresh;
+    expect(session.retries, 1);
+    expect(phases, isNot(contains(SessionPhase.connecting)));
+    expect(controller.phase, SessionPhase.ready);
+    expect(session.sent, [RemoteAction.up]);
+    controller.dispose();
+  });
+
+  test('refreshAfterBackground leaves HTTP sessions alone', () async {
+    final session = _RecordingSession();
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: (_) {},
+      sessions: (device, sink) => session,
+    );
+    await controller.connect();
+    await controller.refreshAfterBackground();
+    expect(session.sent, isEmpty);
+    expect(controller.phase, SessionPhase.ready);
+    controller.dispose();
+  });
+}
+
+/// Like a websocket session: retry() closes the old socket and reopens.
+class _SocketSession extends _RecordingSession {
+  var retries = 0;
+
+  @override
+  bool get canRetry => true;
+
+  @override
+  Future<void> retry() async {
+    retries++;
+    _updates.add(const SessionUpdate(SessionPhase.connecting));
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    await open();
+  }
 }
 
 class _RecordingSession extends RemoteSession {
@@ -347,7 +445,7 @@ class _HostAwareSession extends RemoteSession {
   Future<void> open() async {
     final host = device.host ?? '';
     opened.add(host);
-    if (host == '192.168.1.80') {
+    if (host == '192.168.1.80' && !asleep) {
       _updates.add(
         const SessionUpdate(SessionPhase.ready, detail: 'Connected'),
       );
@@ -358,9 +456,20 @@ class _HostAwareSession extends RemoteSession {
     );
   }
 
+  final sent = <RemoteAction>[];
+  var asleep = false;
+
+  /// Socket sessions (Android TV, Samsung, LG) reconnect on a press.
   @override
-  Future<CommandResult> send(RemoteAction action) async =>
-      const CommandResult(true);
+  bool canRetry = false;
+
+  void emit(SessionUpdate update) => _updates.add(update);
+
+  @override
+  Future<CommandResult> send(RemoteAction action) async {
+    sent.add(action);
+    return const CommandResult(true);
+  }
 
   @override
   Future<void> close() => _updates.close();
