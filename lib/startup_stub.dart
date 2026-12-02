@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import 'app.dart';
+import 'state/support_prompt.dart';
 
-Widget createFarlyRoot() => const FarlyApp();
+Widget createFarlyRoot() => FarlyApp(supportPrompt: SupportPrompt());
