@@ -19,6 +19,9 @@ const atvFeatures = 1 | 2 | 4 | 32 | 64 | 512;
 /// Android KEYCODE_DEL — backspace in a focused text field.
 const atvKeyDelete = 67;
 
+/// Android KEYCODE_WAKEUP: wakes a TV in network standby, never turns it off.
+const atvKeyWakeup = 224;
+
 /// Android KEYCODE_ENTER — submit a focused text field.
 const atvKeyEnter = 66;
 
@@ -36,7 +39,7 @@ int? atvKeyCode(RemoteAction action) {
     RemoteAction.mute => 164,
     RemoteAction.brightnessUp => 220,
     RemoteAction.brightnessDown => 221,
-    RemoteAction.power => 26,
+    RemoteAction.power => 26, // KEYCODE_POWER toggles; see atvKeyWakeup
     RemoteAction.play => 85,
     RemoteAction.rewind => 89,
     RemoteAction.forward => 90,
@@ -374,9 +377,11 @@ class AtvPingEvent extends AtvRemoteEvent {
   final int value;
 }
 
-/// The TV is ready for keys.
+/// The TV is ready for keys; [on] is false while it sits in network standby.
 class AtvStartEvent extends AtvRemoteEvent {
-  const AtvStartEvent();
+  const AtvStartEvent({this.on = true});
+
+  final bool on;
 }
 
 class AtvErrorEvent extends AtvRemoteEvent {
@@ -459,6 +464,8 @@ AtvRemoteEvent parseAtvRemote(Uint8List data) {
       hasFieldStatus: status != null,
     );
   }
-  if (fields.has(40)) return const AtvStartEvent();
+  if (fields.has(40)) {
+    return AtvStartEvent(on: fields.message(40)?.integer(1) != 0);
+  }
   return const AtvOtherEvent();
 }

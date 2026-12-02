@@ -50,6 +50,8 @@ class AndroidTvSession extends RemoteSession {
   var _hasImeFieldCounter = false;
   var _textFieldFocused = false;
   var _imeFromKeyInject = false;
+  // remote_start.started: false while the TV is in network standby.
+  var _tvOn = true;
   var _textValue = '';
   Completer<bool>? _editEcho;
   var _editEchoFromFieldStatus = false;
@@ -130,6 +132,7 @@ class AndroidTvSession extends RemoteSession {
     _hasImeFieldCounter = false;
     _textFieldFocused = false;
     _imeFromKeyInject = false;
+    _tvOn = true;
     _currentApp = ''; // a reconnect must not keep a stale YouTube
     _textValue = '';
     _editEcho = null;
@@ -161,7 +164,8 @@ class AndroidTvSession extends RemoteSession {
             if (!configured.isCompleted) configured.complete(true);
           case AtvSetActiveEvent():
             link.send(atvSetActive(active));
-          case AtvStartEvent():
+          case AtvStartEvent(:final on):
+            _tvOn = on;
             if (!started.isCompleted) started.complete(true);
           case AtvPingEvent(:final value):
             link.send(atvPingResponse(value));
@@ -374,6 +378,8 @@ class AndroidTvSession extends RemoteSession {
     }
     final code = action == RemoteAction.menu
         ? atvMenuKeyCode(MenuCommand.resolvedId(device))
+        : action == RemoteAction.power && !_tvOn
+        ? atvKeyWakeup
         : atvKeyCode(action);
     if (code == null) {
       return const CommandResult(false, 'This button is not on this TV.');
