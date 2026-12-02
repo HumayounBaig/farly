@@ -77,17 +77,17 @@ void main() {
   });
 
   test('key inject reports the foreground app package', () {
-    final inject = (ProtoWriter()..message(
-          20,
-          ProtoWriter()
-            ..message(
-              1,
-              ProtoWriter()
-                ..varint(1, 4)
-                ..string(12, 'com.google.android.youtube.tv'),
-            ),
-        ))
-        .toBytes();
+    final inject =
+        (ProtoWriter()..message(
+              20,
+              ProtoWriter()..message(
+                1,
+                ProtoWriter()
+                  ..varint(1, 4)
+                  ..string(12, 'com.google.android.youtube.tv'),
+              ),
+            ))
+            .toBytes();
     final event = parseAtvRemote(inject) as AtvImeFocusEvent;
     expect(event.appPackage, 'com.google.android.youtube.tv');
     expect(event.fromKeyInject, isTrue);
@@ -675,7 +675,13 @@ class _FakeTv {
           );
           socket.add(
             atvFrame(
-              (ProtoWriter()..message(40, ProtoWriter()..varint(1, started)))
+              (ProtoWriter()..message(
+                    40,
+                    // proto3 leaves started=false out, as a real TV does.
+                    started == 0
+                        ? ProtoWriter()
+                        : (ProtoWriter()..varint(1, started)),
+                  ))
                   .toBytes(),
             ),
           );

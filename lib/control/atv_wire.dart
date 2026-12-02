@@ -465,7 +465,8 @@ AtvRemoteEvent parseAtvRemote(Uint8List data) {
     );
   }
   if (fields.has(40)) {
-    return AtvStartEvent(on: fields.message(40)?.integer(1) != 0);
+    // proto3 omits started=false, so a missing field means standby.
+    return AtvStartEvent(on: (fields.message(40)?.integer(1) ?? 0) != 0);
   }
   return const AtvOtherEvent();
 }
