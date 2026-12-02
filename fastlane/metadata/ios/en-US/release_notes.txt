@@ -1,0 +1,1 @@
+First release. Scan your Wi-Fi for TVs, open a full remote with a keyboard, and share saved TVs with the Mac menu bar app.
