@@ -167,7 +167,7 @@ class _Chip extends StatelessWidget {
       label: label,
       onPressed: onPressed,
       child: Container(
-        constraints: const BoxConstraints(minWidth: 52, minHeight: 36),
+        constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: filled
             ? FarlySurfaces.sunPill(radius: 14)

@@ -8,19 +8,23 @@ import '../models/remote_action.dart';
 import '../theme/farly_colors.dart';
 
 class HorizonPad extends StatefulWidget {
-  const HorizonPad({
-    super.key,
-    required this.onAction,
-    this.onLongPress,
-    this.height = 280,
-  });
+  const HorizonPad({super.key, required this.onAction, this.height = 280});
 
   final ValueChanged<RemoteAction> onAction;
-  final VoidCallback? onLongPress;
   final double height;
 
   @override
   State<HorizonPad> createState() => _HorizonPadState();
+}
+
+/// Hold-to-seek speed: presses/sec grows 1.5x every full second held.
+@visibleForTesting
+({int intervalMs, int burst}) seekStep(int elapsedMs) {
+  final rate = 2.2 * math.pow(1.5, elapsedMs ~/ 1000);
+  final intervalMs = math.max(80, (1000 / rate).round());
+  // shortcut: TVs drop keys well before this; ceiling only protects the network.
+  final burst = (rate * intervalMs / 1000).round().clamp(1, 12);
+  return (intervalMs: intervalMs, burst: burst);
 }
 
 class _HorizonPadState extends State<HorizonPad> {
@@ -30,6 +34,10 @@ class _HorizonPadState extends State<HorizonPad> {
   RemoteAction? _flash;
   RemoteAction? _hover;
   Timer? _flashTimer;
+  Timer? _seekTimer;
+  RemoteAction? _seekDir;
+  final _seekWatch = Stopwatch();
+  var _seekLevel = 0;
   DateTime? _lastSwipeAt;
   var _pressed = false;
 
@@ -44,7 +52,44 @@ class _HorizonPadState extends State<HorizonPad> {
   @override
   void dispose() {
     _flashTimer?.cancel();
+    _seekTimer?.cancel();
     super.dispose();
+  }
+
+  void _stopSeek() {
+    _seekTimer?.cancel();
+    _seekWatch.stop();
+    _seekDir = null;
+  }
+
+  void _seekTo(RemoteAction? zone) {
+    final dir = zone == RemoteAction.left || zone == RemoteAction.right
+        ? zone
+        : null;
+    if (dir == _seekDir) return;
+    _stopSeek();
+    if (dir == null) return;
+    _seekDir = dir;
+    _seekLevel = 0;
+    _seekWatch
+      ..reset()
+      ..start();
+    _seekTick();
+  }
+
+  void _seekTick() {
+    final dir = _seekDir;
+    if (dir == null) return;
+    final ms = _seekWatch.elapsedMilliseconds;
+    final step = seekStep(ms);
+    _emit(dir, select: false, repeat: ms > 0);
+    for (var i = 1; i < step.burst; i++) {
+      widget.onAction(dir);
+    }
+    final level = ms ~/ 1000;
+    if (level > _seekLevel) HapticFeedback.heavyImpact();
+    _seekLevel = level;
+    _seekTimer = Timer(Duration(milliseconds: step.intervalMs), _seekTick);
   }
 
   void _emit(
@@ -139,10 +184,33 @@ class _HorizonPadState extends State<HorizonPad> {
             return Semantics(
               button: true,
               label: 'Direction pad',
-              hint: 'Swipe or tap an edge to move. Tap the center to select.',
+              hint: 'Swipe or tap an edge to move. Tap the center to select. Hold left or right to seek.',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onLongPress: widget.onLongPress,
+                onLongPressStart: (details) {
+                  setState(() {
+                    _finger = details.localPosition;
+                    _hover = _hoverZone(details.localPosition, size);
+                    _pressed = true;
+                  });
+                  _seekTo(_zone(details.localPosition, size));
+                },
+                onLongPressMoveUpdate: (details) {
+                  setState(() {
+                    _finger = details.localPosition;
+                    _hover = _hoverZone(details.localPosition, size);
+                  });
+                  _seekTo(_zone(details.localPosition, size));
+                },
+                onLongPressEnd: (_) {
+                  _stopSeek();
+                  setState(() {
+                    _finger = null;
+                    _hover = null;
+                    _pressed = false;
+                  });
+                },
+                onLongPressCancel: _stopSeek,
                 onTapDown: (details) {
                   setState(() {
                     _finger = details.localPosition;

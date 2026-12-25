@@ -17,10 +17,7 @@ class NetworkFingerprint {
   final String? subnetKey;
 
   /// Keys to stamp onto a device seen on this network.
-  List<String> get stampKeys => [
-    ?ssidKey,
-    ?subnetKey,
-  ];
+  List<String> get stampKeys => [?ssidKey, ?subnetKey];
 
   bool matches(List<String> deviceKeys) {
     if (deviceKeys.isEmpty) return false;
@@ -46,3 +43,7 @@ String ssidKeyFor(String ssid) => 'ssid:${ssid.trim()}';
 
 /// Browser builds cannot read Wi-Fi; callers treat null as "unknown".
 Future<NetworkFingerprint?> readNetworkFingerprint() async => null;
+
+Future<bool> locationNeedsExplainer() async => false;
+
+Future<void> requestLocationPermission() async {}

@@ -224,6 +224,7 @@ class _TvKeyboardSheetState extends State<_TvKeyboardSheet> {
                   ),
                 ),
                 Pressable(
+                  label: _obscure ? 'Show password' : 'Hide password',
                   onPressed: () => setState(() => _obscure = !_obscure),
                   child: KeyFace(
                     icon: _obscure

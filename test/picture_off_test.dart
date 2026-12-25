@@ -97,12 +97,34 @@ void main() {
     expect(stickPaths, isNot(contains('/keypress/Info')));
   });
 
+  test('Roku reports playback position or null', () async {
+    Future<({Duration position, Duration duration})?> ask(String body) {
+      final session = RokuSession(
+        device: _roku,
+        client: MockClient((_) async => http.Response(body, 200)),
+      );
+      return session.playback();
+    }
+
+    final both = await ask(
+      '<player><position>5000 ms</position><duration>60000 ms</duration></player>',
+    );
+    expect(both?.position, const Duration(seconds: 5));
+    expect(both?.duration, const Duration(minutes: 1));
+    expect(await ask('<player><position>5000 ms</position></player>'), isNull);
+  });
+
   test('a layout saved before Picture off loads and gains the key', () {
     final old = RemoteLayout.fromJson(const {
       'blocks': ['pad', 'chrome'],
       'chrome': ['home', 'back'],
     });
-    expect(old.chrome, [ChromeId.home, ChromeId.back, ChromeId.pictureOff]);
+    expect(old.chrome, [
+      ChromeId.home,
+      ChromeId.back,
+      ChromeId.pictureOff,
+      ChromeId.timeline,
+    ]);
     // A saved v2 layout that hid it stays hidden.
     final hidden = RemoteLayout.fromJson(
       const RemoteLayout(

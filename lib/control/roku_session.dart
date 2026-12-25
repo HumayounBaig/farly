@@ -132,6 +132,29 @@ class RokuSession extends RemoteSession {
   }
 
   @override
+  Future<({Duration position, Duration duration})?> playback() async {
+    try {
+      final response = await _client
+          .get(Uri.parse('http://${device.host}:8060/query/media-player'))
+          .timeout(const Duration(seconds: 3));
+      int? ms(String tag) {
+        final m = RegExp('<$tag>\\s*(\\d+)\\s*ms</$tag>').firstMatch(response.body);
+        return m == null ? null : int.parse(m.group(1)!);
+      }
+
+      final position = ms('position');
+      final duration = ms('duration');
+      if (position == null || duration == null || duration <= 0) return null;
+      return (
+        position: Duration(milliseconds: position),
+        duration: Duration(milliseconds: duration),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   bool get supportsMenuProbes => true;
 
   @override

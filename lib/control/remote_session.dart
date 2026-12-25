@@ -84,6 +84,9 @@ abstract class RemoteSession {
     return const CommandResult(false, 'This TV cannot turn its picture off.');
   }
 
+  /// Playback position and length of what's playing, when the TV reports it.
+  Future<({Duration position, Duration duration})?> playback() async => null;
+
   List<AppShortcut> get shortcuts => const [];
 
   Future<CommandResult> launch(AppShortcut shortcut) async {

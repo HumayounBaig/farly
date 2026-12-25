@@ -1,5 +1,5 @@
 name: farly
-description: "Farly, a one-tap remote for TVs and air conditioners on your Wi-Fi."
+description: "Farly, a one-tap remote for smart TVs on your Wi-Fi."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+202611296
+version: 1.0.2+202612261
 
 environment:
   sdk: ^3.13.5

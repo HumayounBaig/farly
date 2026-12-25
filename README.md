@@ -2,7 +2,9 @@
 
 <img src="docs/farly-icon.png" width="96" alt="Farly icon">
 
-One tap scans the Wi‑Fi for televisions and air conditioners, then opens a remote.
+One tap scans the Wi‑Fi for smart TVs, then opens a remote.
+
+**[Get Farly on the App Store](https://apps.apple.com/app/id6820529147)**
 
 Farly is free and open source. Control stays on your local network — no account, no cloud remote.
 

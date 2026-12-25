@@ -12,15 +12,15 @@ const _protocolMakers = <DeviceBrand, TvMaker>{
   DeviceBrand.roku: (label: 'ROKU', color: Color(0xFF662D91)),
 };
 
-const _xiaomi = (label: 'MI', color: Color(0xFFE8590C));
+const _xiaomi = (label: 'MI', color: Color(0xFFC2410C));
 const _sony = (label: 'SONY', color: Color(0xFF1A1A1A));
 
 /// Makers that ship Android or Google TV, spotted in the name the TV announces.
 final _nameMakers = <(RegExp, TvMaker)>[
   (RegExp(r'\btcl'), (label: 'TCL', color: Color(0xFFC8102E))),
-  (RegExp(r'\bhisense'), (label: 'HISENSE', color: Color(0xFF00A19B))),
+  (RegExp(r'\bhisense'), (label: 'HISENSE', color: Color(0xFF007A75))),
   (RegExp(r'\bhaier'), (label: 'HAIER', color: Color(0xFF0055A5))),
-  (RegExp(r'\baqua\b'), (label: 'AQUA', color: Color(0xFF0090C4))),
+  (RegExp(r'\baqua\b'), (label: 'AQUA', color: Color(0xFF006E94))),
   (RegExp(r'\bmatrix'), (label: 'HAIER', color: Color(0xFF0055A5))),
   (RegExp(r'\bphilips'), (label: 'PHILIPS', color: Color(0xFF0B5ED7))),
   (RegExp(r'\bsharp'), (label: 'SHARP', color: Color(0xFFD7002F))),

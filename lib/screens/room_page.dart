@@ -12,6 +12,7 @@ import '../storage/layout_store.dart';
 import '../storage/shortcut_store.dart';
 import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
+import '../widgets/adaptive_dialog.dart';
 import '../widgets/site_links.dart';
 import '../widgets/bottom_aligned.dart';
 import '../widgets/device_glyph.dart';
@@ -20,6 +21,7 @@ import '../widgets/farly_mark.dart';
 import '../widgets/farly_pill.dart';
 import '../widgets/farly_press.dart';
 import '../widgets/keys.dart';
+import '../widgets/location_explainer_sheet.dart';
 import '../widgets/scan_orb.dart';
 import '../widgets/edit_device_sheet.dart';
 import '../widgets/farly_list.dart';
@@ -64,8 +66,14 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
   }
 
   Future<void> _firstOpen() async {
+    await _explainLocation();
     await appStats.ready;
     if (mounted) await maybeShowStatsNotice(context);
+  }
+
+  Future<void> _explainLocation() async {
+    if (!await room.needsLocationExplainer() || !mounted) return;
+    if (await showLocationExplainer(context)) await room.allowLocation();
   }
 
   @override
@@ -315,19 +323,22 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
   }
 
   Future<void> _forget(BuildContext context, FarlyDevice device) async {
-    final forget = await showDialog<bool>(
+    final forget = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AlertDialog.adaptive(
         title: Text('Delete ${device.name}?'),
         content: const Text(
           'Removes this TV from Farly on your phone. You can add it again later.',
         ),
         actions: [
-          TextButton(
+          adaptiveDialogAction(
+            context,
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Keep'),
           ),
-          TextButton(
+          adaptiveDialogAction(
+            context,
+            destructive: true,
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),
           ),
@@ -698,7 +709,7 @@ class _EmptyHorizon extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'One tap looks for televisions and air conditioners on this Wi-Fi.',
+          'One tap looks for smart TVs on this Wi-Fi.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],
@@ -831,8 +842,9 @@ class _DeviceCard extends StatelessWidget {
             child: Pressable(
               onPressed: onLongPress,
               label: 'More options for ${device.name}',
-              child: const Padding(
-                padding: EdgeInsets.all(8),
+              child: const SizedBox(
+                width: 44,
+                height: 44,
                 child: Icon(
                   Icons.more_vert_rounded,
                   size: 20,
@@ -1018,7 +1030,10 @@ class _AddressSheetState extends State<_AddressSheet> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: FarlyColors.clay)),
+              Text(
+                _error!,
+                style: const TextStyle(color: FarlyColors.clayText),
+              ),
             ],
             const SizedBox(height: 18),
             FarlyPress(
@@ -1080,9 +1095,10 @@ class _BrandChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pressable(
       onPressed: onPressed,
+      selected: selected,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: selected
             ? FarlySurfaces.sunPill(radius: 999)
             : BoxDecoration(
@@ -1090,12 +1106,18 @@ class _BrandChoice extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: FarlyColors.edge),
               ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? FarlyColors.night : FarlyColors.bone,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? FarlyColors.night : FarlyColors.bone,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
       ),

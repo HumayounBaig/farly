@@ -15,6 +15,7 @@ import '../storage/layout_store.dart';
 import '../storage/shortcut_store.dart';
 import '../theme/farly_colors.dart';
 import '../theme/farly_surfaces.dart';
+import '../widgets/adaptive_dialog.dart';
 import '../widgets/arrange_row.dart';
 import '../widgets/farly_list.dart';
 import '../widgets/background_grace.dart';
@@ -27,6 +28,7 @@ import '../widgets/horizon_pad.dart';
 import '../widgets/keys.dart';
 import '../widgets/menu_probe_sheet.dart';
 import '../widgets/phone_volume_bridge.dart';
+import '../widgets/seek_timeline_sheet.dart';
 import '../widgets/stream_mark.dart';
 import '../widgets/tv_keyboard_sheet.dart';
 
@@ -147,11 +149,13 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     _remote.removeListener(_rememberWhenReady);
     final remote = _remote;
     // Back out of a left-open TV menu; close the session only after it goes out.
-    unawaited(remote
-        .sendAutoBack()
-        .timeout(const Duration(seconds: 2))
-        .catchError((_) {})
-        .whenComplete(remote.dispose));
+    unawaited(
+      remote
+          .sendAutoBack()
+          .timeout(const Duration(seconds: 2))
+          .catchError((_) {})
+          .whenComplete(remote.dispose),
+    );
     super.dispose();
   }
 
@@ -207,17 +211,20 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   }
 
   Future<void> _confirmReset() async {
-    final ok = await showDialog<bool>(
+    final ok = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AlertDialog.adaptive(
         title: const Text('Reset to default?'),
         content: const Text('Restores the original layout and app buttons.'),
         actions: [
-          TextButton(
+          adaptiveDialogAction(
+            context,
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancel'),
           ),
-          TextButton(
+          adaptiveDialogAction(
+            context,
+            destructive: true,
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Reset'),
           ),
@@ -344,6 +351,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       ChromeId.input => session.supports(RemoteAction.input),
       ChromeId.pictureOff =>
         session.pictureOffSupport != PictureOffSupport.none,
+      ChromeId.timeline =>
+        session.supports(RemoteAction.left) &&
+            session.supports(RemoteAction.right),
     };
   }
 
@@ -356,6 +366,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       ChromeId.input => Icons.input_rounded,
       ChromeId.pictureOff =>
         _remote.pictureIsOff ? Icons.tv_rounded : Icons.tv_off_rounded,
+      ChromeId.timeline => Icons.linear_scale_rounded,
     };
   }
 
@@ -368,6 +379,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       ChromeId.input => RemoteAction.input.label,
       ChromeId.pictureOff =>
         _remote.pictureIsOff ? 'Picture on' : 'Picture off',
+      ChromeId.timeline => 'Jump to a point',
     };
   }
 
@@ -383,13 +395,20 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         failureDetail: () => _remote.textDetail,
         onEnter: _remote.textEnter,
         onBackspace: _remote.textBackspace,
-        onSearchYoutube: _remote.supportsYoutubeSearch ? _remote.searchYoutube : null,
+        onSearchYoutube: _remote.supportsYoutubeSearch
+            ? _remote.searchYoutube
+            : null,
         youtubeInFront: () => _remote.youtubeInFront,
         onSendKeys: _remote.sendKeysInOrder,
         onCancelKeys: _remote.cancelKeys,
       ),
       ChromeId.input => () => _remote.send(RemoteAction.input),
       ChromeId.pictureOff => _remote.togglePictureOff,
+      ChromeId.timeline => () => showSeekTimelineSheet(
+        context: context,
+        playback: _remote.playback,
+        onSeek: _remote.sendSeekPresses,
+      ),
     };
   }
 
@@ -771,7 +790,6 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     return HorizonPad(
       height: padHeight,
       onAction: _editing ? (_) {} : _remote.send,
-      onLongPress: _editing ? null : _enterEdit,
     );
   }
 
@@ -842,9 +860,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Hold an app to change it. Hold the pad to rearrange.',
+                      'Hold an app to change it. Tap the sliders icon to rearrange.',
                       textAlign: TextAlign.center,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -990,12 +1008,18 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                               Pressable(
                                 label: 'Back to devices',
                                 onPressed: () => Navigator.of(context).pop(),
-                                child: const Padding(
-                                  padding: EdgeInsets.only(right: 8),
-                                  child: Icon(
-                                    Icons.arrow_back_rounded,
-                                    size: 24,
-                                    color: FarlyColors.bone,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Icon(
+                                      Icons.adaptive.arrow_back,
+                                      size: 24,
+                                      color: FarlyColors.bone,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1047,11 +1071,19 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                               Pressable(
                                 label: 'Done arranging',
                                 onPressed: _leaveEdit,
-                                child: const Text(
-                                  'Done',
-                                  style: TextStyle(
-                                    color: FarlyColors.horizon,
-                                    fontWeight: FontWeight.w700,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'Done',
+                                      style: TextStyle(
+                                        color: FarlyColors.horizon,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               )
@@ -1059,8 +1091,9 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                               Pressable(
                                 label: 'Arrange remote',
                                 onPressed: _enterEdit,
-                                child: const Padding(
-                                  padding: EdgeInsets.all(6),
+                                child: const SizedBox(
+                                  width: 44,
+                                  height: 44,
                                   child: Icon(
                                     Icons.tune_rounded,
                                     size: 22,
@@ -1080,7 +1113,25 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                           ),
                         ),
                       Expanded(
-                        child: _editing
+                        // Pairing: the remote can't send yet, so show only the
+                        // code panel at the top, above the keyboard.
+                        child:
+                            !_editing && _remote.phase == SessionPhase.pairing
+                            ? ListView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  16,
+                                  20,
+                                  16,
+                                ),
+                                children: [
+                                  _PairPanel(
+                                    busy: _remote.submitting,
+                                    onSubmit: _remote.submitCode,
+                                  ),
+                                ],
+                              )
+                            : _editing
                             ? _arrangeList(
                                 shortcuts: shortcuts,
                                 session: session,
@@ -1101,14 +1152,6 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                                     showBrightness: showBrightness,
                                     padHeight: padHeight,
                                   ),
-                                  if (_remote.phase ==
-                                      SessionPhase.pairing) ...[
-                                    const SizedBox(height: 14),
-                                    _PairPanel(
-                                      busy: _remote.submitting,
-                                      onSubmit: _remote.submitCode,
-                                    ),
-                                  ],
                                   if (_remote.phase == SessionPhase.failed &&
                                       session.canRetry) ...[
                                     const SizedBox(height: 14),
@@ -1183,11 +1226,16 @@ class _ChromeRow extends StatelessWidget {
             child: Pressable(
               label: 'Menu not working? Try other keys',
               onPressed: menuProbe,
-              child: Text(
-                'Menu not working?',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: FarlyColors.horizon,
-                  fontWeight: FontWeight.w600,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Center(
+                  child: Text(
+                    'Menu not working?',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: FarlyColors.horizon,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1228,73 +1276,77 @@ class _PairPanelState extends State<_PairPanel> {
     return FarlyListGroup(
       children: [
         Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Pair with the TV',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Type the 6-character code on the TV screen.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const ValueKey('pairing-code'),
-            controller: _code,
-            autofocus: true,
-            maxLength: 6,
-            textAlign: TextAlign.center,
-            // Gboard shows its number row on top for this type.
-            keyboardType: TextInputType.visiblePassword,
-            textCapitalization: TextCapitalization.characters,
-            autocorrect: false,
-            enableSuggestions: false,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
-              TextInputFormatter.withFunction(
-                (_, next) => next.copyWith(text: next.text.toUpperCase()),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Pair with the TV',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Type the 6-character code on the TV screen.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              Semantics(
+                label: 'Pairing code',
+                child: TextField(
+                  key: const ValueKey('pairing-code'),
+                  controller: _code,
+                  autofocus: true,
+                  maxLength: 6,
+                  textInputAction: TextInputAction.done,
+                  textAlign: TextAlign.center,
+                  // Gboard shows its number row on top for this type.
+                  keyboardType: TextInputType.visiblePassword,
+                  textCapitalization: TextCapitalization.characters,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
+                    TextInputFormatter.withFunction(
+                      (_, next) => next.copyWith(text: next.text.toUpperCase()),
+                    ),
+                  ],
+                  onSubmitted: (_) => _submit(),
+                  style: const TextStyle(
+                    color: FarlyColors.bone,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 8,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                  cursorColor: FarlyColors.horizon,
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: '••••••',
+                    hintStyle: const TextStyle(color: FarlyColors.mist),
+                    filled: true,
+                    fillColor: const Color(0x14FFFFFF),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: FarlyColors.edge),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: FarlyColors.horizon),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FarlyPress(
+                label: widget.busy ? 'Pairing' : 'Pair',
+                icon: Icons.link_rounded,
+                filled: true,
+                expand: true,
+                onPressed: widget.busy ? null : _submit,
               ),
             ],
-            onSubmitted: (_) => _submit(),
-            style: const TextStyle(
-              color: FarlyColors.bone,
-              fontSize: 26,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 8,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-            cursorColor: FarlyColors.horizon,
-            decoration: InputDecoration(
-              counterText: '',
-              hintText: '••••••',
-              hintStyle: const TextStyle(color: FarlyColors.mist),
-              filled: true,
-              fillColor: const Color(0x14FFFFFF),
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: FarlyColors.edge),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: FarlyColors.horizon),
-              ),
-            ),
           ),
-          const SizedBox(height: 12),
-          FarlyPress(
-            label: widget.busy ? 'Pairing' : 'Pair',
-            icon: Icons.link_rounded,
-            filled: true,
-            expand: true,
-            onPressed: widget.busy ? null : _submit,
-          ),
-        ],
-      ),
         ),
       ],
     );
@@ -1318,20 +1370,31 @@ class _PhaseDot extends StatelessWidget {
     };
     return Semantics(
       label: label,
-      child: Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.45),
-              blurRadius: 6,
-              spreadRadius: 0.5,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.45),
+                  blurRadius: 6,
+                  spreadRadius: 0.5,
+                ),
+              ],
             ),
+          ),
+          // Not color-only: name every state except the healthy one.
+          if (phase != SessionPhase.ready) ...[
+            const SizedBox(width: 6),
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],
-        ),
+        ],
       ),
     );
   }

@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#101614",
     "theme_color": "#101614",
-    "description": "One-tap remote for TVs and air conditioners on your Wi-Fi.",
+    "description": "One-tap remote for smart TVs on your Wi-Fi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
