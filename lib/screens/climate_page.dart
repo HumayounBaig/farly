@@ -100,7 +100,7 @@ class ClimatePage extends StatelessWidget {
                         const SizedBox(height: 16),
                         FarlyPress(
                           label: 'Back to devices',
-                          icon: Icons.arrow_back_rounded,
+                          icon: Icons.adaptive.arrow_back,
                           expand: true,
                           onPressed: () => Navigator.of(context).pop(),
                         ),

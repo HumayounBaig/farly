@@ -25,7 +25,45 @@ Future<NetworkFingerprint?> _testNetwork() async => const NetworkFingerprint(
 );
 
 void main() {
-  testWidgets('empty-on-network home leaves saved TVs to the sidebar', (tester) async {
+  testWidgets(
+    'holding a pad side repeats until release',
+    (tester) async {
+      final sent = <RemoteAction>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(child: HorizonPad(onAction: sent.add)),
+        ),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(HorizonPad)) + const Offset(120, 0),
+      );
+      await tester.pump(
+        const Duration(milliseconds: 600),
+      ); // long-press at 500ms
+      expect(sent, isNotEmpty);
+      expect(sent.every((a) => a == RemoteAction.right), isTrue);
+
+      Future<int> count(int ms) async {
+        final before = sent.length;
+        await tester.pump(Duration(milliseconds: ms));
+        return sent.length - before;
+      }
+
+      // The pad times the hold with a real Stopwatch, which fake time does not
+      // advance; the ramp itself is covered by horizon_pad_seek_test.dart.
+      expect(await count(1000), greaterThan(1));
+
+      await gesture.up();
+      final atRelease = sent.length;
+      await tester.pump(const Duration(seconds: 2));
+      expect(sent.length, atRelease);
+    },
+  );
+
+  _testFlightBannerTests();
+  testWidgets('empty-on-network home leaves saved TVs to the sidebar', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       FarlyApp(
         readNetwork: () async => const NetworkFingerprint(
@@ -178,9 +216,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pair with the TV'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey(RemoteAction.volumeDown)));
-    await tester.pump();
-    expect(find.text('Enter the code shown on the TV first.'), findsOneWidget);
+    // The remote stays hidden until paired; only the code panel shows.
+    expect(find.byKey(const ValueKey(RemoteAction.volumeDown)), findsNothing);
     expect(session.sent, isEmpty);
 
     await tester.enterText(
@@ -549,7 +586,7 @@ void main() {
     await tester.tap(find.text('Living room'));
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.byType(HorizonPad));
+    await tester.tap(find.bySemanticsLabel('Arrange remote'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Arrange remote'), findsOneWidget);
@@ -653,7 +690,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Living room'));
     await tester.pumpAndSettle();
-    await tester.longPress(find.byType(HorizonPad));
+    await tester.tap(find.bySemanticsLabel('Arrange remote'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -875,4 +912,76 @@ class _PairingSession extends RemoteSession {
 
   @override
   Future<void> close() => _updates.close();
+}
+
+void _testFlightBannerTests() {
+  var storeOpens = 0;
+  Future<void> pump(WidgetTester tester, bool beta) async {
+    storeOpens = 0;
+    await tester.pumpWidget(
+      FarlyApp(
+        readNetwork: _testNetwork,
+        store: MemoryDeviceStore(),
+        scanDevices: () async => const [],
+        isTestFlight: () async => beta,
+        openStore: () async => storeOpens++,
+        needsLocationExplainer: () async => false,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('TestFlight banner shows when running a TestFlight build', (
+    tester,
+  ) async {
+    await pump(tester, true);
+    expect(find.textContaining('TestFlight beta'), findsOneWidget);
+  });
+
+  testWidgets('Dismiss hides the TestFlight banner without opening the store', (
+    tester,
+  ) async {
+    await pump(tester, true);
+    await tester.tap(find.bySemanticsLabel('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('TestFlight beta'), findsNothing);
+    expect(storeOpens, 0);
+  });
+
+  testWidgets('tapping the TestFlight bar opens the store', (tester) async {
+    await pump(tester, true);
+    await tester.tap(find.textContaining('TestFlight beta'));
+    expect(storeOpens, 1);
+  });
+
+  testWidgets('location explainer: Continue requests, Not now skips', (
+    tester,
+  ) async {
+    for (final continueTap in [true, false]) {
+      var requests = 0;
+      await tester.pumpWidget(
+        FarlyApp(
+          readNetwork: _testNetwork,
+          store: MemoryDeviceStore(),
+          scanDevices: () async => const [],
+          isTestFlight: () async => false,
+          needsLocationExplainer: () async => true,
+          requestLocation: () async => requests++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('only to read your Wi-Fi'), findsOneWidget);
+      expect(requests, 0);
+      await tester.tap(find.text(continueTap ? 'Continue' : 'Not now'));
+      await tester.pumpAndSettle();
+      expect(requests, continueTap ? 1 : 0);
+      expect(find.text('Continue'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('TestFlight banner is absent otherwise', (tester) async {
+    await pump(tester, false);
+    expect(find.textContaining('TestFlight beta'), findsNothing);
+  });
 }

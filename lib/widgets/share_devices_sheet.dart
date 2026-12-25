@@ -135,7 +135,7 @@ class _ShareDevicesSheetState extends State<ShareDevicesSheet> {
                 ),
               )
             else if (_error != null)
-              Text(_error!, style: const TextStyle(color: FarlyColors.clay))
+              Text(_error!, style: const TextStyle(color: FarlyColors.clayText))
             else ...[
               FarlyListGroup(
                 children: [
@@ -180,7 +180,7 @@ class _ShareDevicesSheetState extends State<ShareDevicesSheet> {
                             'Could not read this phone’s Wi‑Fi address.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: FarlyColors.clay,
+                              color: FarlyColors.clayText,
                               fontSize: 13,
                             ),
                           ),

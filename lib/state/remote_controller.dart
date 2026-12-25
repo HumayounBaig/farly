@@ -8,6 +8,7 @@ import '../models/farly_device.dart';
 import '../models/remote_action.dart';
 import 'app_stats.dart';
 import 'feedback_log.dart';
+import 'store_channel.dart';
 
 typedef SessionBuilder = RemoteSession Function(
   FarlyDevice device,
@@ -75,6 +76,7 @@ class RemoteController extends ChangeNotifier {
           update.phase == SessionPhase.waitingForTv;
       if (update.phase == SessionPhase.ready) {
         if (!_wasReady && _counted) {
+          unawaited(StoreChannel.noteConnection());
           final brand = _device.brand.label;
           appStats.count('Connected, $brand');
           if (!askedUser) appStats.time('Connect, $brand', watch.elapsed);
@@ -235,6 +237,8 @@ class RemoteController extends ChangeNotifier {
 
   Future<void> send(RemoteAction action) async {
     if (_disposed) return;
+    // Any other key ends a timeline jump, so its presses never land in a menu.
+    if (_seeking != null && action != _seeking) cancelKeys();
     final watch = Stopwatch()..start(); // includes any reconnect wait
     // A press during a resume reopen waits (briefly), then goes out.
     await _refreshing?.timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -276,7 +280,9 @@ class RemoteController extends ChangeNotifier {
   Future<void> togglePictureOff() async {
     if (_disposed ||
         session.pictureOffSupport == PictureOffSupport.none ||
-        !_readyForKeys(pairingMessage: 'Enter the code shown on the TV first.')) {
+        !_readyForKeys(
+          pairingMessage: 'Enter the code shown on the TV first.',
+        )) {
       return;
     }
     if (_pictureBusy) return; // a second tap would send the same state again
@@ -397,7 +403,9 @@ class RemoteController extends ChangeNotifier {
   Future<bool> searchYoutube(String query) async {
     textDetail = null;
     if (_disposed || !session.supportsYoutubeSearch) return false;
-    if (!_readyForKeys(pairingMessage: 'Enter the code shown on the TV first.')) {
+    if (!_readyForKeys(
+      pairingMessage: 'Enter the code shown on the TV first.',
+    )) {
       textDetail = detail;
       return false;
     }
@@ -418,7 +426,9 @@ class RemoteController extends ChangeNotifier {
   }) async {
     textDetail = null;
     if (_disposed) return false;
-    if (!_readyForKeys(pairingMessage: 'Enter the code shown on the TV first.')) {
+    if (!_readyForKeys(
+      pairingMessage: 'Enter the code shown on the TV first.',
+    )) {
       textDetail = detail;
       return false;
     }
@@ -436,8 +446,30 @@ class RemoteController extends ChangeNotifier {
     return finished;
   }
 
+  Future<({Duration position, Duration duration})?> playback() async {
+    if (_disposed || phase != SessionPhase.ready) return null;
+    return session.playback();
+  }
+
+  /// Presses [dir] [count] times, ~120ms apart, until done, disposed or [cancelKeys].
+  Future<void> sendSeekPresses(RemoteAction dir, int count) async {
+    final run = ++_keyRun; // a new jump replaces one still running
+    _seeking = dir;
+    for (var i = 0; i < count; i++) {
+      if (_disposed || run != _keyRun) return;
+      await send(dir);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+    if (run == _keyRun) _seeking = null;
+  }
+
+  RemoteAction? _seeking;
+
   /// Stops a [sendKeysInOrder] run after the key being sent.
-  void cancelKeys() => _keyRun++;
+  void cancelKeys() {
+    _keyRun++;
+    _seeking = null;
+  }
 
   /// True only when the TV confirmed the text landed.
   /// Why the last typed text did not land; shown in the keyboard sheet only,
@@ -454,7 +486,9 @@ class RemoteController extends ChangeNotifier {
     if (_counted) appStats.count('Text typed');
     textDetail = result.detail;
     // Only the text-free Android TV diagnostic; other details may echo the text.
-    if (result.unconfirmed) feedbackLog.add('typing unconfirmed: ${result.detail}');
+    if (result.unconfirmed) {
+      feedbackLog.add('typing unconfirmed: ${result.detail}');
+    }
     return result.ok && !result.unconfirmed;
   }
 
@@ -504,7 +538,9 @@ class RemoteController extends ChangeNotifier {
 
   /// Typed text never reaches the log, so text commands are not logged here.
   void _logFailure(String what, CommandResult result) {
-    if (!result.ok) feedbackLog.add('$what failed: ${result.detail ?? 'no detail'}');
+    if (!result.ok) {
+      feedbackLog.add('$what failed: ${result.detail ?? 'no detail'}');
+    }
   }
 
   bool _disposed = false;

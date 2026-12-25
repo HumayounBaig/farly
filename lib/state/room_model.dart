@@ -17,12 +17,18 @@ class RoomModel extends ChangeNotifier {
     required this.store,
     Future<List<FarlyDevice>> Function()? scanDevices,
     NetworkReader? readNetwork,
+    this.needsLocationExplainer = locationNeedsExplainer,
+    this.requestLocation = requestLocationPermission,
     this.retryDelay = const Duration(seconds: 2),
   }) : _scanDevices = scanDevices ?? scanRoom,
        _readNetwork = readNetwork ?? readNetworkFingerprint;
 
   final DeviceStore store;
   final Duration retryDelay;
+
+  /// True before iOS has ever asked for location; the room page explains first.
+  final Future<bool> Function() needsLocationExplainer;
+  final Future<void> Function() requestLocation;
   final Future<List<FarlyDevice>> Function() _scanDevices;
   final NetworkReader _readNetwork;
 
@@ -128,6 +134,12 @@ class RoomModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Runs the system location prompt, then re-reads the Wi-Fi name.
+  Future<void> allowLocation() async {
+    await requestLocation();
+    await refreshNetwork();
+  }
+
   FarlyDevice? _remoteForCurrentNetwork() {
     final key = network?.key;
     final id = key == null
@@ -170,8 +182,7 @@ class RoomModel extends ChangeNotifier {
     notifyListeners();
     try {
       if (!roomScanSupported) {
-        notice =
-            'Scanning runs in the Farly app on iOS, Android, or Mac. The browser cannot see your Wi-Fi.';
+        notice = 'Scanning runs in the Farly app on iOS, Android, or Mac. The browser cannot see your Wi-Fi.';
         return;
       }
       feedbackLog.add('Scan started');
@@ -188,9 +199,7 @@ class RoomModel extends ChangeNotifier {
       appStats.time('Scan', watch.elapsed);
       appStats.count(found.isEmpty ? 'Scans, nothing found' : 'Scans, found');
       final seenAt = DateTime.now();
-      final stamped = [
-        for (final device in found) _stampNetwork(device),
-      ];
+      final stamped = [for (final device in found) _stampNetwork(device)];
       final merged = mergeDevices(
         saved: devices,
         found: stamped,
@@ -200,8 +209,7 @@ class RoomModel extends ChangeNotifier {
       await _apply(merged);
       lastScanAt = seenAt;
       if (found.isEmpty) {
-        notice =
-            'Nothing answered. Allow Local Network for Farly, stay on the TV’s Wi-Fi, or Add by address.';
+        notice = 'Nothing answered. Allow Local Network for Farly, stay on the TV’s Wi-Fi, or Add by address.';
       }
     } catch (_) {
       feedbackLog.add('Scan stopped early');
@@ -322,10 +330,10 @@ class RoomModel extends ChangeNotifier {
       feedbackLog.add('Rescan finished: ${found.length} found');
       if (found.isEmpty) return null;
       final seenAt = DateTime.now();
-      final stamped = [
-        for (final item in found) _stampNetwork(item),
-      ];
-      await _apply(mergeDevices(saved: devices, found: stamped, seenAt: seenAt));
+      final stamped = [for (final item in found) _stampNetwork(item)];
+      await _apply(
+        mergeDevices(saved: devices, found: stamped, seenAt: seenAt),
+      );
       lastScanAt = seenAt;
       notifyListeners();
       final match = findDevice(devices, device);

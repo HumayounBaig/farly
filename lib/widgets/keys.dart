@@ -11,6 +11,7 @@ class Pressable extends StatefulWidget {
     required this.child,
     this.onLongPress,
     this.label,
+    this.selected,
     this.dimWhenDisabled = true,
   });
 
@@ -20,6 +21,9 @@ class Pressable extends StatefulWidget {
 
   /// Replaces the child's own semantics when set.
   final String? label;
+
+  /// Exposes a selection state to screen readers (null = not selectable).
+  final bool? selected;
   final bool dimWhenDisabled;
 
   @override
@@ -39,6 +43,7 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: true,
       enabled: enabled,
+      selected: widget.selected,
       label: widget.label,
       excludeSemantics: widget.label != null,
       // excludeSemantics drops the GestureDetector's actions; restore them so
@@ -206,6 +211,7 @@ class LevelRail extends StatefulWidget {
     this.iconKey,
     this.width = 48,
     this.height = 156,
+
     /// How many TV volume/brightness ticks one rail step sends.
     this.steps = 1,
   });
@@ -320,8 +326,7 @@ class _LevelRailState extends State<LevelRail> {
                       final origin = _origin;
                       _origin = null;
                       if (origin == null) return;
-                      final travel =
-                          (details.localPosition - origin).distance;
+                      final travel = (details.localPosition - origin).distance;
                       if (travel >= _tapTravel) return;
                       final up =
                           details.localPosition.dy < constraints.maxHeight / 2;
@@ -333,8 +338,7 @@ class _LevelRailState extends State<LevelRail> {
                       _lastAt = null;
                       _origin = details.localPosition;
                     },
-                    onVerticalDragUpdate: (details) =>
-                        _drag(details.delta.dy),
+                    onVerticalDragUpdate: (details) => _drag(details.delta.dy),
                     onVerticalDragEnd: (_) {
                       _pending = 0;
                       _origin = null;
@@ -351,7 +355,11 @@ class _LevelRailState extends State<LevelRail> {
                             key: widget.increaseKey,
                             Icons.add_rounded,
                             size: 14,
-                            color: FarlyColors.mist.withValues(alpha: 0.45),
+                            color: _onRail(
+                              constraints.maxHeight - 17,
+                              fillHeight,
+                              FarlyColors.mist.withValues(alpha: 0.45),
+                            ),
                           ),
                           const Spacer(),
                           if (widget.onIconTap == null)
@@ -359,7 +367,11 @@ class _LevelRailState extends State<LevelRail> {
                               key: widget.iconKey,
                               widget.icon,
                               size: 22,
-                              color: FarlyColors.bone,
+                              color: _onRail(
+                                constraints.maxHeight / 2,
+                                fillHeight,
+                                FarlyColors.bone,
+                              ),
                             )
                           else
                             Pressable(
@@ -369,7 +381,11 @@ class _LevelRailState extends State<LevelRail> {
                               child: Icon(
                                 widget.icon,
                                 size: 22,
-                                color: FarlyColors.bone,
+                                color: _onRail(
+                                  constraints.maxHeight / 2,
+                                  fillHeight,
+                                  FarlyColors.bone,
+                                ),
                               ),
                             ),
                           const Spacer(),
@@ -377,7 +393,11 @@ class _LevelRailState extends State<LevelRail> {
                             key: widget.decreaseKey,
                             Icons.remove_rounded,
                             size: 14,
-                            color: FarlyColors.mist.withValues(alpha: 0.45),
+                            color: _onRail(
+                              17,
+                              fillHeight,
+                              FarlyColors.mist.withValues(alpha: 0.45),
+                            ),
                           ),
                         ],
                       ),
@@ -391,4 +411,18 @@ class _LevelRailState extends State<LevelRail> {
       ),
     );
   }
+}
+
+/// Glyph color on the level rail: [idle] over the glass, but dark [night] when
+/// the amber fill behind it (at [y] from the bottom) would out-contrast it.
+Color _onRail(double y, double fillHeight, Color idle) {
+  if (y > fillHeight) return idle;
+  final t = (y / fillHeight).clamp(0.0, 1.0);
+  final fill = Color.lerp(
+    FarlyColors.horizon,
+    FarlyColors.sunrise,
+    t,
+  )!.withValues(alpha: 0.72 - 0.44 * t);
+  final bg = Color.alphaBlend(fill, FarlyColors.field);
+  return bg.computeLuminance() > 0.18 ? FarlyColors.night : idle;
 }

@@ -1,1 +1,1 @@
-tv,remote,control,smart tv,universal,wifi,television,controller,keyboard,clicker,volume,lost remote
+samsung,lg,roku,sony,android,google,chromecast,universal,controller,keyboard,clicker,lost,smart

@@ -242,6 +242,8 @@ class _IconRow extends StatelessWidget {
       children: [
         for (final icon in icons)
           Pressable(
+            label: icon.label,
+            selected: selected == icon.id,
             onPressed: () => onSelect(icon.id),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),

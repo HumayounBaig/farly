@@ -17,11 +17,8 @@ Future<ShortcutSlot?> showEditShortcutSheet({
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => _EditShortcutSheet(
-      slot: slot,
-      brand: brand,
-      index: index,
-    ),
+    builder: (context) =>
+        _EditShortcutSheet(slot: slot, brand: brand, index: index),
   );
 }
 
@@ -163,9 +160,7 @@ class _EditShortcutSheetState extends State<_EditShortcutSheet> {
                           hint: _roku
                               ? 'Roku channel id (e.g. 12)'
                               : 'https://www.example.com',
-                          icon: _roku
-                              ? Icons.tag_rounded
-                              : Icons.link_rounded,
+                          icon: _roku ? Icons.tag_rounded : Icons.link_rounded,
                           keyboard: _roku
                               ? TextInputType.number
                               : TextInputType.url,
@@ -175,7 +170,7 @@ class _EditShortcutSheetState extends State<_EditShortcutSheet> {
                           Text(
                             _error!,
                             style: const TextStyle(
-                              color: FarlyColors.clay,
+                              color: FarlyColors.clayText,
                               fontSize: 13,
                             ),
                           ),
@@ -245,6 +240,7 @@ class _AppChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Pressable(
+      selected: selected,
       onPressed: onSelect,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
@@ -287,6 +283,7 @@ class _CustomChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Pressable(
+      selected: selected,
       onPressed: onSelect,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),

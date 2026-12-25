@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The phone's current Wi-Fi fingerprint when Farly can tell it apart.
 class NetworkFingerprint {
@@ -22,10 +23,7 @@ class NetworkFingerprint {
   final String? subnetKey;
 
   /// Keys to stamp onto a device seen on this network.
-  List<String> get stampKeys => [
-    ?ssidKey,
-    ?subnetKey,
-  ];
+  List<String> get stampKeys => [?ssidKey, ?subnetKey];
 
   bool matches(List<String> deviceKeys) {
     if (deviceKeys.isEmpty) return false;
@@ -64,11 +62,33 @@ Future<NetworkFingerprint?> readNetworkFingerprint() async {
   }
   if (subnet == null) return null;
   final parts = subnet.substring('subnet:'.length);
-  return NetworkFingerprint(
-    key: subnet,
-    label: '$parts.x',
-    subnetKey: subnet,
-  );
+  return NetworkFingerprint(key: subnet, label: '$parts.x', subnetKey: subnet);
+}
+
+/// iOS only: true while the system has never asked for location (it reports
+/// "denied" until then; after a refusal it reports permanently denied).
+/// Shown once: "Not now" is remembered so the sheet never nags.
+Future<bool> locationNeedsExplainer() async {
+  try {
+    if (!Platform.isIOS ||
+        !(await Permission.locationWhenInUse.status).isDenied) {
+      return false;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_explainedKey) ?? false) return false;
+    await prefs.setBool(_explainedKey, true);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+const _explainedKey = 'location_explainer_shown';
+
+Future<void> requestLocationPermission() async {
+  try {
+    await Permission.locationWhenInUse.request();
+  } catch (_) {}
 }
 
 Future<String?> _wifiName() async {
@@ -77,6 +97,8 @@ Future<String?> _wifiName() async {
     if (Platform.isAndroid || Platform.isIOS) {
       final status = await Permission.locationWhenInUse.status;
       if (!status.isGranted) {
+        // iOS asks from the room page, after explaining why (see the sheet).
+        if (Platform.isIOS) return null;
         final asked = await Permission.locationWhenInUse.request();
         if (!asked.isGranted) return null;
       }

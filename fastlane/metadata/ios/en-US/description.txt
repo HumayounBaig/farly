@@ -1,7 +1,7 @@
-Farly turns your iPhone into the remote for the TVs on your Wi-Fi. Open it, tap scan, and pick your TV. No account, no cloud, no ads.
+Farly turns your iPhone into the remote for the smart TVs on your Wi-Fi. Open it, tap scan, and pick your TV. No account, no cloud, no ads.
 
 ONE TAP TO FIND YOUR TV
-Farly looks for televisions on the Wi-Fi you are on. If a TV does not show up, add it by its address. TVs you save at home stay out of the way when you are on another network.
+Farly looks for smart TVs on the Wi-Fi you are on. If a TV does not show up, add it by its address. TVs you save at home stay out of the way when you are on another network.
 
 A FULL REMOTE
 • D-pad, OK, back and home

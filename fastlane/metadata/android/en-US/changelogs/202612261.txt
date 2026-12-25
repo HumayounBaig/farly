@@ -1,0 +1,1 @@
+Smoother direction pad. Farly now shares anonymous stats to help fix what is slow or fails to connect; you can turn this off in the notice on first open or in the sidebar.
