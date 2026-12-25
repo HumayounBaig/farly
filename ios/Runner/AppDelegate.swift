@@ -1,8 +1,9 @@
 import Flutter
+import StoreKit
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, SKStoreProductViewControllerDelegate {
   private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
   private var graceExpired = false
 
@@ -33,6 +34,73 @@ import UIKit
       result(self?.graceExpired ?? false)
       self?.graceExpired = false
     }
+
+    let store = FlutterMethodChannel(
+      name: "app.getfarly.farly/store",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    store.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "isTestFlight":
+        // TestFlight builds carry a sandbox receipt; App Store builds carry "receipt".
+        result(Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt")
+      case "appVersion":
+        result(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+      case "requestReview":
+        if let scene = self?.foregroundScene() {
+          SKStoreReviewController.requestReview(in: scene)
+        }
+        result(nil)
+      case "openStorePage":
+        self?.presentStorePage(result)
+      case "share":
+        self?.presentShareSheet(call.arguments as? String ?? "", result)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func foregroundScene() -> UIWindowScene? {
+    UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive }
+  }
+
+  private func topViewController() -> UIViewController? {
+    var top = foregroundScene()?.windows.first(where: { $0.isKeyWindow })?.rootViewController
+    while let presented = top?.presentedViewController { top = presented }
+    return top
+  }
+
+  private func presentShareSheet(_ text: String, _ result: @escaping FlutterResult) {
+    guard let presenter = topViewController() else {
+      return result(FlutterError(code: "no_presenter", message: "No view controller", details: nil))
+    }
+    let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+    // iPad shows the sheet as a popover and crashes without an anchor.
+    sheet.popoverPresentationController?.sourceView = presenter.view
+    sheet.popoverPresentationController?.sourceRect = CGRect(
+      x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
+    sheet.popoverPresentationController?.permittedArrowDirections = []
+    presenter.present(sheet, animated: true) { result(nil) }
+  }
+
+  private func presentStorePage(_ result: @escaping FlutterResult) {
+    guard let presenter = topViewController() else {
+      return result(FlutterError(code: "no_presenter", message: "No view controller", details: nil))
+    }
+    let sheet = SKStoreProductViewController()
+    sheet.delegate = self
+    sheet.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: 6820529147]) { loaded, error in
+      guard loaded else {
+        return result(FlutterError(code: "load_failed", message: error?.localizedDescription, details: nil))
+      }
+      presenter.present(sheet, animated: true) { result(nil) }
+    }
+  }
+
+  func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+    viewController.dismiss(animated: true)
   }
 
   @objc private func beginBackgroundGrace() {

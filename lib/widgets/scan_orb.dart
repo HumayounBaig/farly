@@ -66,12 +66,14 @@ class _ScanOrbState extends State<ScanOrb> with SingleTickerProviderStateMixin {
               alignment: Alignment.center,
               children: [
                 Positioned.fill(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) => CustomPaint(
-                      painter: _RingsPainter(
-                        progress: _controller.value,
-                        active: widget.scanning,
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) => CustomPaint(
+                        painter: _RingsPainter(
+                          progress: _controller.value,
+                          active: widget.scanning,
+                        ),
                       ),
                     ),
                   ),

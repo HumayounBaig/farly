@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../models/farly_device.dart';
+import '../state/app_stats.dart';
 import '../state/remote_controller.dart';
 import '../state/room_model.dart';
 import '../storage/layout_store.dart';
@@ -23,6 +24,7 @@ import '../widgets/scan_orb.dart';
 import '../widgets/edit_device_sheet.dart';
 import '../widgets/farly_list.dart';
 import '../widgets/share_devices_sheet.dart';
+import '../widgets/stats_notice.dart';
 import 'feedback_page.dart';
 import 'support_page.dart';
 import 'open_device.dart';
@@ -58,6 +60,12 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     room.addListener(_reopenLastRemote);
     _reopenLastRemote();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _firstOpen());
+  }
+
+  Future<void> _firstOpen() async {
+    await appStats.ready;
+    if (mounted) await maybeShowStatsNotice(context);
   }
 
   @override
@@ -531,6 +539,26 @@ class _SavedDevicesDrawer extends StatelessWidget {
                         title: 'Send feedback',
                         onTap: onFeedback,
                       ),
+                      if (appStats.available)
+                        StatefulBuilder(
+                          builder: (context, setState) {
+                            void set(bool value) => setState(
+                              () => unawaited(appStats.setSharing(value)),
+                            );
+                            return FarlyListRow(
+                              leading: const Icon(
+                                Icons.insights_rounded,
+                                color: FarlyColors.mist,
+                              ),
+                              title: 'Share anonymous stats',
+                              trailing: Switch(
+                                value: appStats.sharing,
+                                onChanged: set,
+                              ),
+                              onTap: () => set(!appStats.sharing),
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),

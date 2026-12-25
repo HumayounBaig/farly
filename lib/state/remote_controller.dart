@@ -6,6 +6,7 @@ import '../control/remote_session.dart';
 import '../control/session_factory.dart';
 import '../models/farly_device.dart';
 import '../models/remote_action.dart';
+import 'app_stats.dart';
 import 'feedback_log.dart';
 
 typedef SessionBuilder = RemoteSession Function(
@@ -54,7 +55,12 @@ class RemoteController extends ChangeNotifier {
   /// True after a direct Picture off (LG) until it is undone or we reconnect.
   bool get pictureIsOff => _pictureIsOff;
 
+  // The preview pad answers instantly and would skew every number.
+  bool get _counted => _device.brand != DeviceBrand.preview;
+
   Future<void> connect() async {
+    final watch = Stopwatch()..start();
+    var askedUser = false;
     _subscription = session.updates.listen((update) {
       if (_quiet && update.phase == SessionPhase.connecting) return;
       phase = update.phase;
@@ -63,7 +69,16 @@ class RemoteController extends ChangeNotifier {
         '${_device.brand.label} ${update.phase.name}'
         '${update.detail == null ? '' : ': ${update.detail}'}',
       );
+      // Pairing waits on a person, so its time says nothing about speed.
+      askedUser |=
+          update.phase == SessionPhase.pairing ||
+          update.phase == SessionPhase.waitingForTv;
       if (update.phase == SessionPhase.ready) {
+        if (!_wasReady && _counted) {
+          final brand = _device.brand.label;
+          appStats.count('Connected, $brand');
+          if (!askedUser) appStats.time('Connect, $brand', watch.elapsed);
+        }
         _wasReady = true;
         // Keep _pictureIsOff: the panel stays off across a reconnect.
         _recoveryUsed = false;
@@ -78,6 +93,9 @@ class RemoteController extends ChangeNotifier {
       }
     });
     await _openAcrossHosts(allowRelocate: true);
+    if (_counted && !_wasReady && phase == SessionPhase.failed) {
+      appStats.count('Connect failed, ${_device.brand.label}');
+    }
   }
 
   /// After the app was backgrounded, reopen a socket-based session now: iOS
@@ -103,6 +121,7 @@ class RemoteController extends ChangeNotifier {
   Future<void> _recoverAfterDrop() async {
     if (_disposed || _recoveryUsed || _opening) return;
     _recoveryUsed = true;
+    if (_counted) appStats.count('Connection dropped');
     detail = 'Connection dropped. Finding this TV again…';
     _notify();
     await _openAcrossHosts(allowRelocate: true);
@@ -216,6 +235,7 @@ class RemoteController extends ChangeNotifier {
 
   Future<void> send(RemoteAction action) async {
     if (_disposed) return;
+    final watch = Stopwatch()..start(); // includes any reconnect wait
     // A press during a resume reopen waits (briefly), then goes out.
     await _refreshing?.timeout(const Duration(seconds: 5), onTimeout: () {});
     if (_disposed) return;
@@ -239,6 +259,10 @@ class RemoteController extends ChangeNotifier {
       _ => _menuDepth,
     };
     final result = await session.send(action);
+    if (_counted) {
+      appStats.count(result.ok ? 'Keys sent' : 'Keys failed');
+      if (result.ok) appStats.time('Key press', watch.elapsed);
+    }
     _logFailure('send ${action.name}', result);
     if (result.detail != null) {
       detail = result.detail;
@@ -358,6 +382,7 @@ class RemoteController extends ChangeNotifier {
     }
     _menuDepth = 0; // an opened app, not a menu, is on screen
     final result = await session.launch(shortcut);
+    if (_counted) appStats.count('Apps opened');
     _logFailure('launch app', result);
     if (result.detail != null) {
       detail = result.detail;
@@ -426,6 +451,7 @@ class RemoteController extends ChangeNotifier {
       return false;
     }
     final result = await _inOrder(() => session.sendText(text));
+    if (_counted) appStats.count('Text typed');
     textDetail = result.detail;
     // Only the text-free Android TV diagnostic; other details may echo the text.
     if (result.unconfirmed) feedbackLog.add('typing unconfirmed: ${result.detail}');

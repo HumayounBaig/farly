@@ -27,9 +27,9 @@ Graphics: `images/icon.png` (512x512) and `images/featureGraphic.png` (1024x500)
 - **Financial features**: None.
 - **Health**: None.
 - **Data safety**:
-  - Does the app collect or share user data? **No.** Saved TVs, pairing tokens and settings stay on the device, and Wi-Fi name / location never leave it, so under Play's definitions nothing is "collected".
+  - Does the app collect user data? From the first version with anonymous stats, **Yes**: *App interactions*, *Crash logs* (error types only), *Diagnostics*. Collected, not shared; **optional** (notice with Turn off on first open, switch in the sidebar); purpose **Analytics**; encrypted in transit. There is no way to request deletion, because nothing identifies a user. Saved TVs, pairing tokens and settings stay on the device, and Wi-Fi name / location never leave it, so under Play's definitions those are not "collected".
   - The share-with-Mac transfer goes device to device on the local network, not to the developer, so it is not collection either.
-  - If a later version adds the anonymous statistics described in the privacy policy, update this form *before* releasing it.
+  - Update this form *before* releasing the first version with anonymous stats.
 - **Location permission**: foreground only (`ACCESS_FINE_LOCATION`, used to read the Wi-Fi name). No background-location declaration is needed.
 
 ## Release
@@ -60,7 +60,7 @@ Play needs a **closed test with at least 12 testers opted in for 14 days in a ro
 
 **About your app**
 - *Who is the intended audience?* People who want to control their smart TV from their phone, especially when the remote is lost or for typing in TV search fields.
-- *How does your app provide value to users?* One tap finds Roku, Samsung, LG webOS and Android TV / Google TV sets on the home Wi-Fi and opens a full remote with a keyboard, with no account, no ads and nothing sent to a server.
+- *How does your app provide value to users?* One tap finds Roku, Samsung, LG webOS and Android TV / Google TV sets on the home Wi-Fi and opens a full remote with a keyboard, with no account and no ads, and commands never leave the Wi-Fi.
 - *How many installs do you expect in your first year?* [Pick the bracket you believe, e.g. 1,000 to 10,000]
 
 **Production readiness**
