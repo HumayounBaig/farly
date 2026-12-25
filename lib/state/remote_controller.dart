@@ -75,13 +75,11 @@ class RemoteController extends ChangeNotifier {
           update.phase == SessionPhase.pairing ||
           update.phase == SessionPhase.waitingForTv;
       if (update.phase == SessionPhase.ready) {
-        if (!_wasReady) {
+        if (!_wasReady && _counted) {
           unawaited(StoreChannel.noteConnection());
-          if (_counted) {
-            final brand = _device.brand.label;
-            appStats.count('Connected, $brand');
-            if (!askedUser) appStats.time('Connect, $brand', watch.elapsed);
-          }
+          final brand = _device.brand.label;
+          appStats.count('Connected, $brand');
+          if (!askedUser) appStats.time('Connect, $brand', watch.elapsed);
         }
         _wasReady = true;
         // Keep _pictureIsOff: the panel stays off across a reconnect.
@@ -239,6 +237,8 @@ class RemoteController extends ChangeNotifier {
 
   Future<void> send(RemoteAction action) async {
     if (_disposed) return;
+    // Any other key ends a timeline jump, so its presses never land in a menu.
+    if (_seeking != null && action != _seeking) cancelKeys();
     final watch = Stopwatch()..start(); // includes any reconnect wait
     // A press during a resume reopen waits (briefly), then goes out.
     await _refreshing?.timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -453,16 +453,23 @@ class RemoteController extends ChangeNotifier {
 
   /// Presses [dir] [count] times, ~120ms apart, until done, disposed or [cancelKeys].
   Future<void> sendSeekPresses(RemoteAction dir, int count) async {
-    final run = _keyRun;
+    final run = ++_keyRun; // a new jump replaces one still running
+    _seeking = dir;
     for (var i = 0; i < count; i++) {
       if (_disposed || run != _keyRun) return;
       await send(dir);
       await Future<void>.delayed(const Duration(milliseconds: 120));
     }
+    if (run == _keyRun) _seeking = null;
   }
 
+  RemoteAction? _seeking;
+
   /// Stops a [sendKeysInOrder] run after the key being sent.
-  void cancelKeys() => _keyRun++;
+  void cancelKeys() {
+    _keyRun++;
+    _seeking = null;
+  }
 
   /// True only when the TV confirmed the text landed.
   /// Why the last typed text did not land; shown in the keyboard sheet only,

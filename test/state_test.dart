@@ -123,6 +123,28 @@ void main() {
     controller.dispose();
   });
 
+  test('another key stops a timeline jump', () async {
+    final session = _RecordingSession();
+    final controller = RemoteController(
+      device: _tv,
+      onCredentials: (_) {},
+      sessions: (device, sink) => session,
+    );
+    await controller.connect();
+    await Future<void>.delayed(Duration.zero);
+    final jump = controller.sendSeekPresses(RemoteAction.right, 50);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await controller.send(RemoteAction.home);
+    await jump;
+    expect(session.sent.last, RemoteAction.home);
+    expect(session.sent.length, lessThan(6));
+
+    session.sent.clear();
+    await controller.sendSeekPresses(RemoteAction.left, 2);
+    expect(session.sent, [RemoteAction.left, RemoteAction.left]);
+    controller.dispose();
+  });
+
   test('auto back closes only the TV menus left open', () async {
     Future<List<RemoteAction>> run(
       List<RemoteAction> presses, [
