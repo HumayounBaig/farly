@@ -23,7 +23,8 @@ export default {
 const dayString = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 async function report(request, env) {
-  if (!(Number(request.headers.get('content-length')) <= MAX_BODY)) {
+  const length = request.headers.get('content-length');
+  if (!length || !(Number(length) <= MAX_BODY)) {
     return new Response('Too large', { status: 413 });
   }
   const body = await request.text();

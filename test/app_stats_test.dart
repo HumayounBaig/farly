@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:farly/control/remote_session.dart';
@@ -128,6 +129,24 @@ void main() {
 
     await restarted.setSharing(true);
     expect(sent.single['counts'], isEmpty);
+  });
+
+  test('opting out and in during a failed send still deletes totals', () async {
+    final answer = Completer<http.Response>();
+    final stats = AppStats(
+      endpoint: 'https://stats.test/v1/report',
+      client: MockClient((_) => answer.future),
+    );
+    await stats.load();
+    stats.count('Keys sent', 7);
+    final sending = stats.send();
+    await stats.setSharing(false);
+    await stats.setSharing(true);
+    answer.complete(http.Response('', 500));
+    await sending;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = jsonDecode(prefs.getString('farly.stats')!) as _Report;
+    expect(saved['counts'], isEmpty);
   });
 
   test('without an endpoint nothing is sent', () async {

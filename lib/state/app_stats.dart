@@ -8,9 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'store_channel.dart';
 
-/// Where release builds report. Empty, as in debug builds and tests, turns
-/// the whole feature off.
-const _statsEndpoint = kReleaseMode
+/// Where release builds report. Empty, as in debug, web and test builds,
+/// turns the whole feature off.
+const _statsEndpoint = kReleaseMode && !kIsWeb
     ? 'https://farly-stats.getfarly.workers.dev/v1/report'
     : '';
 
@@ -49,6 +49,7 @@ class AppStats {
   String? _lastSent;
   var _loaded = false;
   var _sending = false;
+  var _optOuts = 0;
 
   // Until the saved choice is read, keep counting; load() drops it if off.
   bool get _recording => !_loaded || _sharing;
@@ -152,7 +153,10 @@ class AppStats {
   Future<void> setSharing(bool value) async {
     _sharing = value;
     _chosen = true;
-    if (!value) _clear();
+    if (!value) {
+      _optOuts++;
+      _clear();
+    }
     try {
       await (await SharedPreferences.getInstance()).setBool(_offKey, !value);
     } catch (_) {} // still off until the app closes
@@ -180,6 +184,7 @@ class AppStats {
     final counts = {..._counts};
     final timings = {..._timings};
     _clear();
+    final optOuts = _optOuts;
     var sent = false;
     try {
       final response = await _client
@@ -199,7 +204,8 @@ class AppStats {
     } catch (_) {} // offline: the totals go back and wait for the next try
     if (sent) {
       _lastSent = today;
-    } else if (_sharing) {
+    } else if (optOuts == _optOuts) {
+      // Not after an opt-out, which promised to delete these.
       _restore(counts, timings);
     }
     _sending = false;

@@ -8,14 +8,14 @@ const report = (extra) => ({ platform: 'iOS', version: '1.0.2', counts: {}, timi
 test('keeps known names and drops everything else', () => {
   const { rows, version } = toRows(report({
     first: true,
-    counts: { 'Keys sent': 4, 'Connected, Roku': 1, 'Den TV 192.168.1.2': 9, 'Error StateError': 1,
+    counts: { 'Keys sent': 4, 'Connected, Roku': 1, 'Den TV 192.168.1.2': 9, 'Error _TypeError': 1, 'Error Made<Up>': 2,
       'Apps opened': -3, 'Text typed': 1.5 },
     timings: { 'Key press': [10, 11, 99999], 'My TV': [5] },
   }));
   assert.equal(version, '1.0.2');
   assert.deepEqual(rows, [
     ['Reports', -1, 1], ['Installs', -1, 1], ['Keys sent', -1, 4], ['Connected, Roku', -1, 1],
-    ['Error StateError', -1, 1], ['Key press', 10, 1], ['Key press', 25, 1], ['Key press', 60000, 1],
+    ['Error TypeError', -1, 1], ['Error other', -1, 2], ['Key press', 10, 1], ['Key press', 25, 1], ['Key press', 60000, 1],
   ]);
 });
 
