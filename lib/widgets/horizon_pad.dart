@@ -128,102 +128,105 @@ class _HorizonPadState extends State<HorizonPad> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: double.infinity,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final size = Size(constraints.maxWidth, widget.height);
-          return Semantics(
-            button: true,
-            label: 'Direction pad',
-            hint: 'Swipe or tap an edge to move. Tap the center to select.',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onLongPress: widget.onLongPress,
-              onTapDown: (details) {
-                setState(() {
-                  _finger = details.localPosition;
-                  _hover = _hoverZone(details.localPosition, size);
-                  _pressed = true;
-                  _panOrigin = details.localPosition;
-                });
-              },
-              onTapUp: (details) {
-                final travel = _panOrigin == null
-                    ? 0.0
-                    : (details.localPosition - _panOrigin!).distance;
-                if (travel < _tapTravel) {
-                  final action = _zone(details.localPosition, size);
-                  if (action != null) {
-                    _emit(
-                      action,
-                      select: action == RemoteAction.select,
-                      repeat: false,
-                    );
+    // Outside the LayoutBuilder, whose relayout would repaint the page anyway.
+    return RepaintBoundary(
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = Size(constraints.maxWidth, widget.height);
+            return Semantics(
+              button: true,
+              label: 'Direction pad',
+              hint: 'Swipe or tap an edge to move. Tap the center to select.',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onLongPress: widget.onLongPress,
+                onTapDown: (details) {
+                  setState(() {
+                    _finger = details.localPosition;
+                    _hover = _hoverZone(details.localPosition, size);
+                    _pressed = true;
+                    _panOrigin = details.localPosition;
+                  });
+                },
+                onTapUp: (details) {
+                  final travel = _panOrigin == null
+                      ? 0.0
+                      : (details.localPosition - _panOrigin!).distance;
+                  if (travel < _tapTravel) {
+                    final action = _zone(details.localPosition, size);
+                    if (action != null) {
+                      _emit(
+                        action,
+                        select: action == RemoteAction.select,
+                        repeat: false,
+                      );
+                    }
                   }
-                }
-                setState(() {
+                  setState(() {
+                    _finger = null;
+                    _hover = null;
+                    _pressed = false;
+                    _panOrigin = null;
+                  });
+                },
+                onTapCancel: () => setState(() {
                   _finger = null;
                   _hover = null;
                   _pressed = false;
                   _panOrigin = null;
-                });
-              },
-              onTapCancel: () => setState(() {
-                _finger = null;
-                _hover = null;
-                _pressed = false;
-                _panOrigin = null;
-              }),
-              onPanStart: (details) {
-                setState(() {
-                  _finger = details.localPosition;
-                  _hover = _hoverZone(details.localPosition, size);
+                }),
+                onPanStart: (details) {
+                  setState(() {
+                    _finger = details.localPosition;
+                    _hover = _hoverZone(details.localPosition, size);
+                    _pending = Offset.zero;
+                    _lastSwipeAt = null;
+                    _pressed = true;
+                    _panOrigin = details.localPosition;
+                  });
+                },
+                onPanUpdate: (details) {
+                  _swipe(details.delta);
+                  setState(() {
+                    _finger = details.localPosition;
+                    _hover = _hoverZone(details.localPosition, size);
+                  });
+                },
+                onPanEnd: (_) => setState(() {
+                  _finger = null;
+                  _hover = null;
+                  _pressed = false;
+                  _panOrigin = null;
                   _pending = Offset.zero;
-                  _lastSwipeAt = null;
-                  _pressed = true;
-                  _panOrigin = details.localPosition;
-                });
-              },
-              onPanUpdate: (details) {
-                _swipe(details.delta);
-                setState(() {
-                  _finger = details.localPosition;
-                  _hover = _hoverZone(details.localPosition, size);
-                });
-              },
-              onPanEnd: (_) => setState(() {
-                _finger = null;
-                _hover = null;
-                _pressed = false;
-                _panOrigin = null;
-                _pending = Offset.zero;
-              }),
-              onPanCancel: () => setState(() {
-                _finger = null;
-                _hover = null;
-                _pressed = false;
-                _panOrigin = null;
-                _pending = Offset.zero;
-              }),
-              child: AnimatedScale(
-                scale: _pressed ? 0.988 : 1,
-                duration: const Duration(milliseconds: 110),
-                curve: Curves.easeOut,
-                child: CustomPaint(
-                  size: size,
-                  painter: _HorizonPainter(
-                    finger: _finger,
-                    flash: _flash,
-                    hover: _hover,
-                    selectRadiusFactor: _selectDraw,
+                }),
+                onPanCancel: () => setState(() {
+                  _finger = null;
+                  _hover = null;
+                  _pressed = false;
+                  _panOrigin = null;
+                  _pending = Offset.zero;
+                }),
+                child: AnimatedScale(
+                  scale: _pressed ? 0.988 : 1,
+                  duration: const Duration(milliseconds: 110),
+                  curve: Curves.easeOut,
+                  child: CustomPaint(
+                    size: size,
+                    painter: _HorizonPainter(
+                      finger: _finger,
+                      flash: _flash,
+                      hover: _hover,
+                      selectRadiusFactor: _selectDraw,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

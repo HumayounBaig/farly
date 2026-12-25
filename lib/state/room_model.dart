@@ -7,6 +7,7 @@ import '../storage/device_store.dart';
 import '../sync/device_sync.dart';
 import 'device_merge.dart';
 import 'support_prompt.dart';
+import 'app_stats.dart';
 import 'feedback_log.dart';
 
 typedef NetworkReader = Future<NetworkFingerprint?> Function();
@@ -174,6 +175,7 @@ class RoomModel extends ChangeNotifier {
         return;
       }
       feedbackLog.add('Scan started');
+      final watch = Stopwatch()..start();
       await refreshNetwork();
       var found = await _scanDevices();
       if (found.isEmpty && !_scannedThisSession) {
@@ -183,6 +185,8 @@ class RoomModel extends ChangeNotifier {
       }
       _scannedThisSession = true;
       feedbackLog.add('Scan finished: ${found.length} found');
+      appStats.time('Scan', watch.elapsed);
+      appStats.count(found.isEmpty ? 'Scans, nothing found' : 'Scans, found');
       final seenAt = DateTime.now();
       final stamped = [
         for (final device in found) _stampNetwork(device),
@@ -201,6 +205,7 @@ class RoomModel extends ChangeNotifier {
       }
     } catch (_) {
       feedbackLog.add('Scan stopped early');
+      appStats.count('Scans, stopped early');
       notice = 'The scan stopped early. You can add a device by address.';
     } finally {
       scanning = false;
