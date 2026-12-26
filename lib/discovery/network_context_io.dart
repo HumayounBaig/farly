@@ -91,6 +91,22 @@ Future<void> requestLocationPermission() async {
   } catch (_) {}
 }
 
+/// Whether anything at [host] responds, even to refuse the connection. A TV
+/// that is off or on another network stays silent.
+Future<bool> hostAnswers(String host, int port) async {
+  try {
+    (await Socket.connect(
+      host,
+      port,
+      timeout: const Duration(seconds: 2),
+    )).destroy();
+    return true;
+  } on SocketException catch (error) {
+    // ECONNREFUSED on iOS and macOS, then on Android and Linux.
+    return const {61, 111}.contains(error.osError?.errorCode);
+  }
+}
+
 Future<String?> _wifiName() async {
   try {
     // permission_handler has no macOS implementation; SSID may still work.

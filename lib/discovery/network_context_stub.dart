@@ -47,3 +47,5 @@ Future<NetworkFingerprint?> readNetworkFingerprint() async => null;
 Future<bool> locationNeedsExplainer() async => false;
 
 Future<void> requestLocationPermission() async {}
+
+Future<bool> hostAnswers(String host, int port) async => true;

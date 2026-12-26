@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../control/remote_session.dart';
 import '../control/session_factory.dart';
+import '../discovery/network_context.dart';
 import '../models/farly_device.dart';
 import '../models/remote_action.dart';
 import 'app_stats.dart';
@@ -24,6 +25,7 @@ class RemoteController extends ChangeNotifier {
     required CredentialSink onCredentials,
     SessionBuilder? sessions,
     this.relocate,
+    this.answers = hostAnswers,
   }) : _device = device,
        _onCredentials = onCredentials {
     // The session reports new pairing tokens here; keep our copy in step so a
@@ -38,6 +40,7 @@ class RemoteController extends ChangeNotifier {
   late final RemoteSession session;
   final CredentialSink _onCredentials;
   final DeviceRelocator? relocate;
+  final Future<bool> Function(String host, int port) answers;
 
   FarlyDevice _device;
   FarlyDevice get device => _device;
@@ -96,7 +99,7 @@ class RemoteController extends ChangeNotifier {
     });
     await _openAcrossHosts(allowRelocate: true);
     if (_counted && !_wasReady && phase == SessionPhase.failed) {
-      appStats.count('Connect failed, ${_device.brand.label}');
+      unawaited(_countFailure('Connect failed, ${_device.brand.label}'));
     }
   }
 
@@ -123,10 +126,24 @@ class RemoteController extends ChangeNotifier {
   Future<void> _recoverAfterDrop() async {
     if (_disposed || _recoveryUsed || _opening) return;
     _recoveryUsed = true;
-    if (_counted) appStats.count('Connection dropped');
     detail = 'Connection dropped. Finding this TV again…';
     _notify();
     await _openAcrossHosts(allowRelocate: true);
+    if (!_counted) return;
+    if (_usable(phase)) {
+      appStats.count('Connection dropped');
+    } else {
+      unawaited(_countFailure('Connection dropped'));
+    }
+  }
+
+  /// A TV that is switched off is not a fault, so it gets its own count.
+  Future<void> _countFailure(String name) async {
+    final host = _device.host;
+    final off =
+        host != null &&
+        !await answers(host, _device.port ?? _device.brand.defaultPort ?? 80);
+    appStats.count(off ? 'TV off or away' : name);
   }
 
   Future<void> _openAcrossHosts({required bool allowRelocate}) async {

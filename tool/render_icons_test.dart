@@ -18,6 +18,7 @@ Future<void> _render(
   double inset = 0,
   bool alpha = true,
   bool template = false,
+  bool hat = false,
 }) async {
   final recorder = ui.PictureRecorder();
   FarlyMarkPainter(
@@ -26,6 +27,7 @@ Future<void> _render(
     rounded: rounded,
     inset: inset,
     template: template,
+    hat: hat,
   ).paint(Canvas(recorder), Size.square(pixels.toDouble()));
   final image = await recorder.endRecording().toImage(pixels, pixels);
   final raw = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
@@ -97,6 +99,13 @@ void main() {
         await _render('$ios/Icon-App-$name.png', pixels, alpha: false);
       }
 
+      await _render(
+        'ios/Runner/Assets.xcassets/AppIconChristmas.appiconset/Icon.png',
+        1024,
+        alpha: false,
+        hat: true,
+      );
+
       const launch = 'ios/Runner/Assets.xcassets/LaunchImage.imageset';
       await _render('$launch/LaunchImage.png', 120, rounded: true);
       await _render('$launch/LaunchImage@2x.png', 240, rounded: true);
@@ -127,6 +136,19 @@ void main() {
           (108 * scale).round(),
           background: false,
           inset: 0.17,
+        );
+        await _render(
+          '$dir/ic_launcher_christmas.png',
+          (48 * scale).round(),
+          rounded: true,
+          hat: true,
+        );
+        await _render(
+          '$dir/ic_launcher_christmas_foreground.png',
+          (108 * scale).round(),
+          background: false,
+          inset: 0.17,
+          hat: true,
         );
         await _render(
           '$dir/launch_mark.png',

@@ -15,6 +15,8 @@ flutter pub get
 flutter run
 ```
 
+On Android, run `flutter build apk --debug` once first on a fresh checkout: the launcher entry is an activity alias (one per app icon), which `flutter run` only finds in a built APK.
+
 ### Mac menu bar
 
 ```bash

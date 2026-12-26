@@ -27,7 +27,7 @@ Graphics: `images/icon.png` (512x512) and `images/featureGraphic.png` (1024x500)
 - **Financial features**: None.
 - **Health**: None.
 - **Data safety**:
-  - Does the app collect user data? From the first version with anonymous stats, **Yes**: *App interactions*, *Crash logs* (error types only), *Diagnostics*. Collected, not shared; **optional** (notice with Turn off on first open, switch in the sidebar); purpose **Analytics**; encrypted in transit. There is no way to request deletion, because nothing identifies a user. Saved TVs, pairing tokens and settings stay on the device, and Wi-Fi name / location never leave it, so under Play's definitions those are not "collected".
+  - Does the app collect user data? From the first version with anonymous stats, **Yes**: *App interactions*, *Crash logs* (error types only), *Diagnostics*. Collected, not shared; **optional** (notice with Turn off on first open, switch in Settings); purpose **Analytics**; encrypted in transit. There is no way to request deletion, because nothing identifies a user. Saved TVs, pairing tokens and settings stay on the device, and Wi-Fi name / location never leave it, so under Play's definitions those are not "collected".
   - The share-with-Mac transfer goes device to device on the local network, not to the developer, so it is not collection either.
   - Update this form *before* releasing the first version with anonymous stats.
 - **Location permission**: foreground only (`ACCESS_FINE_LOCATION`, used to read the Wi-Fi name). No background-location declaration is needed.

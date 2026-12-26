@@ -5,6 +5,7 @@ import '../state/remote_controller.dart';
 import '../state/room_model.dart';
 import '../storage/layout_store.dart';
 import '../storage/shortcut_store.dart';
+import '../widgets/festive_sheet.dart';
 import '../widgets/stats_notice.dart';
 import '../widgets/support_sheet.dart';
 import 'climate_page.dart';
@@ -31,6 +32,7 @@ Future<void> openDevice(
   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   // Farly may have opened straight into the remote, before the notice.
   if (context.mounted && await maybeShowStatsNotice(context)) return;
+  if (context.mounted && await maybeShowFestiveSheet(context)) return;
   if (prompt == null || !room.connectedRealTv) return;
   await Future<void>.delayed(prompt.delay);
   if (!context.mounted) return;

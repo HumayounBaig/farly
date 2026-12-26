@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../state/holidays.dart';
 import '../theme/farly_colors.dart';
 
 /// Sun on the horizon with two signal arcs: something far away, answering.
@@ -15,7 +16,12 @@ class FarlyMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: FarlyMarkPainter(background: background)),
+      child: ValueListenableBuilder(
+        valueListenable: holidays.christmas,
+        builder: (context, christmas, _) => CustomPaint(
+          painter: FarlyMarkPainter(background: background, hat: christmas),
+        ),
+      ),
     );
   }
 }
@@ -27,6 +33,7 @@ class FarlyMarkPainter extends CustomPainter {
     this.rounded = true,
     this.inset = 0,
     this.template = false,
+    this.hat = false,
   });
 
   final bool background;
@@ -38,6 +45,9 @@ class FarlyMarkPainter extends CustomPainter {
 
   /// Black-on-clear glyph for macOS menu-bar template images.
   final bool template;
+
+  /// Santa hat on the sun.
+  final bool hat;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -145,6 +155,32 @@ class FarlyMarkPainter extends CustomPainter {
           ..color = (ink ?? FarlyColors.horizon).withValues(alpha: alpha),
       );
     }
+    if (hat) _paintHat(canvas, at, unit);
+  }
+
+  void _paintHat(Canvas canvas, Offset Function(double, double) at, double unit) {
+    void curve(Path path, double cx, double cy, double x, double y) {
+      final c = at(cx, cy), p = at(x, y);
+      path.quadraticBezierTo(c.dx, c.dy, p.dx, p.dy);
+    }
+
+    final start = at(0.36, 0.45);
+    final cone = Path()..moveTo(start.dx, start.dy);
+    curve(cone, 0.4, 0.2, 0.56, 0.2);
+    curve(cone, 0.7, 0.2, 0.74, 0.36);
+    curve(cone, 0.66, 0.3, 0.61, 0.32);
+    curve(cone, 0.63, 0.38, 0.64, 0.45);
+    cone.close();
+    canvas.drawPath(cone, Paint()..color = const Color(0xFFD5392F));
+    final fur = Paint()..color = FarlyColors.bone;
+    canvas.drawCircle(at(0.74, 0.37), unit * 0.045, fur);
+    canvas.drawLine(
+      at(0.35, 0.455),
+      at(0.65, 0.455),
+      fur
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = unit * 0.075,
+    );
   }
 
   @override
@@ -153,6 +189,7 @@ class FarlyMarkPainter extends CustomPainter {
         oldDelegate.glyph != glyph ||
         oldDelegate.rounded != rounded ||
         oldDelegate.inset != inset ||
-        oldDelegate.template != template;
+        oldDelegate.template != template ||
+        oldDelegate.hat != hat;
   }
 }

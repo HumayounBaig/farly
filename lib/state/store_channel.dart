@@ -84,6 +84,24 @@ class StoreChannel {
     } catch (_) {} // a review prompt is never worth surfacing an error
   }
 
+  /// Swaps the app icon. False when the phone refused or cannot.
+  static Future<bool> setChristmasIcon(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('setChristmasIcon', on);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Asks to notify, then schedules a wish for the first minute of [year].
+  /// Null cancels it.
+  static Future<void> wishNewYear(int? year) async {
+    try {
+      await _channel.invokeMethod<void>('wishNewYear', year);
+    } catch (_) {} // no wish, no harm
+  }
+
   static Future<void> openStorePage() async {
     try {
       await _channel.invokeMethod<void>('openStorePage');

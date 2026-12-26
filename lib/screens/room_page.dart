@@ -18,6 +18,8 @@ import '../widgets/bottom_aligned.dart';
 import '../widgets/device_glyph.dart';
 import '../widgets/farly_backdrop.dart';
 import '../widgets/farly_mark.dart';
+import '../widgets/festive_sheet.dart';
+import '../widgets/snowfall.dart';
 import '../widgets/farly_pill.dart';
 import '../widgets/farly_press.dart';
 import '../widgets/keys.dart';
@@ -28,6 +30,7 @@ import '../widgets/farly_list.dart';
 import '../widgets/share_devices_sheet.dart';
 import '../widgets/stats_notice.dart';
 import 'feedback_page.dart';
+import 'settings_page.dart';
 import 'support_page.dart';
 import 'open_device.dart';
 
@@ -68,7 +71,8 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
   Future<void> _firstOpen() async {
     await _explainLocation();
     await appStats.ready;
-    if (mounted) await maybeShowStatsNotice(context);
+    if (!mounted || await maybeShowStatsNotice(context)) return;
+    if (mounted) await maybeShowFestiveSheet(context);
   }
 
   Future<void> _explainLocation() async {
@@ -153,78 +157,89 @@ class _RoomPageState extends State<RoomPage> with WidgetsBindingObserver {
             ),
           );
         },
+        onSettings: () {
+          Navigator.pop(context);
+          unawaited(
+            Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
+            ),
+          );
+        },
       ),
       body: FarlyBackdrop(
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: ListenableBuilder(
-                listenable: room,
-                builder: (context, _) {
-                  final onNetwork = room.homeDevices;
-                  return Column(
-                    children: [
-                      _Header(
-                        count: onNetwork.length,
-                        networkLabel: room.network == null
-                            ? null
-                            : (room.network!.ssidKey == null
-                                  ? 'This Wi‑Fi'
-                                  : room.network!.label),
-                        onOpenSaved: () =>
-                            _scaffoldKey.currentState?.openDrawer(),
-                      ),
-                      Expanded(
-                        child: BottomAligned(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-                          children: [
-                            // Subtle progress line while a scan runs; the orb's rings alone are easy to miss.
-                            if (room.scanning &&
-                                !MediaQuery.disableAnimationsOf(context))
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(2),
-                                  child: const LinearProgressIndicator(
-                                    key: Key('scan-progress'),
-                                    minHeight: 2,
-                                    color: FarlyColors.horizon,
-                                    backgroundColor: Colors.transparent,
+        child: Snowfall(
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: ListenableBuilder(
+                  listenable: room,
+                  builder: (context, _) {
+                    final onNetwork = room.homeDevices;
+                    return Column(
+                      children: [
+                        _Header(
+                          count: onNetwork.length,
+                          networkLabel: room.network == null
+                              ? null
+                              : (room.network!.ssidKey == null
+                                    ? 'This Wi‑Fi'
+                                    : room.network!.label),
+                          onOpenSaved: () =>
+                              _scaffoldKey.currentState?.openDrawer(),
+                        ),
+                        Expanded(
+                          child: BottomAligned(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                            children: [
+                              // Subtle progress line while a scan runs; the orb's rings alone are easy to miss.
+                              if (room.scanning &&
+                                  !MediaQuery.disableAnimationsOf(context))
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(2),
+                                    child: const LinearProgressIndicator(
+                                      key: Key('scan-progress'),
+                                      minHeight: 2,
+                                      color: FarlyColors.horizon,
+                                      backgroundColor: Colors.transparent,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            if (onNetwork.isEmpty)
-                              room.devices.isEmpty
-                                  ? const _EmptyHorizon()
-                                  : _EmptyOnNetwork(
-                                      savedCount: room.devices.length,
-                                    )
-                            else
-                              ..._deviceSection(context, onNetwork),
-                            if (room.notice != null) ...[
-                              const SizedBox(height: 14),
-                              _Notice(text: room.notice!),
+                              if (onNetwork.isEmpty)
+                                room.devices.isEmpty
+                                    ? const _EmptyHorizon()
+                                    : _EmptyOnNetwork(
+                                        savedCount: room.devices.length,
+                                      )
+                              else
+                                ..._deviceSection(context, onNetwork),
+                              if (room.notice != null) ...[
+                                const SizedBox(height: 14),
+                                _Notice(text: room.notice!),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      _Dock(
-                        scanning: room.scanning,
-                        onScan: room.scan,
-                        onAdd: () => _addByAddress(context),
-                        onPreview: () => openDevice(
-                          context,
-                          FarlyDevice.preview,
-                          room: room,
-                          sessions: sessions,
-                          shortcuts: shortcuts,
-                          layout: layout,
+                        _Dock(
+                          scanning: room.scanning,
+                          onScan: room.scan,
+                          onAdd: () => _addByAddress(context),
+                          onPreview: () => openDevice(
+                            context,
+                            FarlyDevice.preview,
+                            room: room,
+                            sessions: sessions,
+                            shortcuts: shortcuts,
+                            layout: layout,
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -435,6 +450,7 @@ class _SavedDevicesDrawer extends StatelessWidget {
     required this.onShareWithMac,
     required this.onSupport,
     required this.onFeedback,
+    required this.onSettings,
   });
 
   final RoomModel room;
@@ -444,6 +460,7 @@ class _SavedDevicesDrawer extends StatelessWidget {
   final VoidCallback onShareWithMac;
   final VoidCallback onSupport;
   final VoidCallback onFeedback;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -550,25 +567,14 @@ class _SavedDevicesDrawer extends StatelessWidget {
                         title: 'Send feedback',
                         onTap: onFeedback,
                       ),
-                      if (appStats.available)
-                        StatefulBuilder(
-                          builder: (context, setState) {
-                            void set(bool value) => setState(
-                              () => unawaited(appStats.setSharing(value)),
-                            );
-                            return FarlyListRow(
-                              leading: const Icon(
-                                Icons.insights_rounded,
-                                color: FarlyColors.mist,
-                              ),
-                              title: 'Share anonymous stats',
-                              trailing: Switch(
-                                value: appStats.sharing,
-                                onChanged: set,
-                              ),
-                              onTap: () => set(!appStats.sharing),
-                            );
-                          },
+                      if (SettingsPage.hasSettings)
+                        FarlyListRow(
+                          leading: const Icon(
+                            Icons.settings_outlined,
+                            color: FarlyColors.mist,
+                          ),
+                          title: 'Settings',
+                          onTap: onSettings,
                         ),
                     ],
                   ),

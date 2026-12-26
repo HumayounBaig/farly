@@ -20,7 +20,7 @@ Answer **None / No** to every question: no violence, sexual content, profanity, 
 
 ## App Privacy
 
-From the first version with anonymous stats, answer **Data Collected**: *Usage Data > Product Interaction*, *Diagnostics > Performance Data* and *Diagnostics > Other Diagnostic Data*. For each: purpose **Analytics**, **not linked** to the user, **not used for tracking**. A notice on first open explains them; nothing is sent until the user taps OK, and they can be turned off there or in the sidebar. Update this before releasing that version.
+From the first version with anonymous stats, answer **Data Collected**: *Usage Data > Product Interaction*, *Diagnostics > Performance Data* and *Diagnostics > Other Diagnostic Data*. For each: purpose **Analytics**, **not linked** to the user, **not used for tracking**. A notice on first open explains them; nothing is sent until the user taps OK, and they can be turned off there or in Settings (opened from the sidebar). Update this before releasing that version.
 
 Everything else is not collected. Saved TVs, pairing credentials and settings stay on the device. The Wi-Fi name is read on the device and never sent. "Share with Mac" goes device to device on the local network, and the developer cannot access it. "Send feedback" only opens a pre-filled GitHub issue in the browser, which the user posts themselves.
 
@@ -40,7 +40,7 @@ Everything else is not collected. Saved TVs, pairing credentials and settings st
 >
 > Permissions: Local Network is used to find TVs and send them commands directly. Location (When In Use) is used only because iOS shows the current Wi-Fi name only to apps with location access; Farly uses the Wi-Fi name to show the TVs saved on this network. Location is never stored or sent anywhere.
 >
-> Farly has no ads. Anonymous usage stats are sent once a day. A notice on first open explains this and offers "Turn off"; nothing is sent until the user taps OK. It can be changed later in the sidebar (Share anonymous stats). Brand names are used only to say which TVs it works with; Farly is not affiliated with those companies.
+> Farly has no ads. Anonymous usage stats are sent once a day. A notice on first open explains this and offers "Turn off"; nothing is sent until the user taps OK. It can be changed later in Settings, opened from the sidebar (Share anonymous stats). Brand names are used only to say which TVs it works with; Farly is not affiliated with those companies.
 
 ## Version 1.0
 

@@ -142,7 +142,7 @@ export function page({ rows, versions, dates, days, ranges, platform, version })
   ${card('Speed', 'Bar shows the slow end: 9 in 10 are faster than this',
     ['What', 'Typical', '9 in 10'], speed)}
   ${card('What people do', 'Totals for the period', ['Action', 'Times'],
-    list(['App starts', 'Keys sent', 'Apps opened', 'Text typed', 'Scans, found']))}
+    list(['App starts', 'Keys sent', 'Apps opened', 'Text typed', 'Scans, found', 'TV off or away']))}
   ${card('What goes wrong', 'Fix the longest bar first', ['Problem', 'Times'],
     list(Object.keys(count).filter((n) => n.startsWith('Error ') ||
       ['Connection dropped', 'Keys failed', 'Scans, nothing found', 'Scans, stopped early']
