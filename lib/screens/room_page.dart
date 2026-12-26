@@ -441,6 +441,9 @@ class _EmptyOnNetwork extends StatelessWidget {
   }
 }
 
+/// Hidden until the Mac companion is released; there is nothing to share with yet.
+const _showShareWithMac = false;
+
 class _SavedDevicesDrawer extends StatelessWidget {
   const _SavedDevicesDrawer({
     required this.room,
@@ -539,7 +542,8 @@ class _SavedDevicesDrawer extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: FarlyListGroup(
                     children: [
-                      if (!kIsWeb &&
+                      if (_showShareWithMac &&
+                          !kIsWeb &&
                           (defaultTargetPlatform == TargetPlatform.iOS ||
                               defaultTargetPlatform == TargetPlatform.android))
                         FarlyListRow(
