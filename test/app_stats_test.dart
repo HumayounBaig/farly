@@ -31,11 +31,15 @@ class _Session extends RemoteSession {
 
   @override
   Stream<SessionUpdate> get updates => _updates.stream;
+  var _opened = false;
+
+  /// Reopening only repeats the last phase, so a dropped TV stays down.
   @override
   Future<void> open() async {
-    for (final phase in phases) {
+    for (final phase in _opened ? [phases.last] : phases) {
       _updates.add(SessionUpdate(phase));
     }
+    _opened = true;
   }
 
   @override
@@ -163,6 +167,7 @@ void main() {
     Future<Map<String, dynamic>> saved(
       List<SessionPhase> phases, {
       FarlyDevice tv = _tv,
+      bool answers = true,
     }) async {
       SharedPreferences.setMockInitialValues({
     'farly.stats': _saved,
@@ -175,6 +180,7 @@ void main() {
         device: tv,
         onCredentials: (_) {},
         sessions: (_, _) => _Session(phases),
+        answers: (_, _) async => answers,
       );
       await controller.connect();
       await Future<void>.delayed(Duration.zero);
@@ -195,6 +201,19 @@ void main() {
 
     final failed = await saved([SessionPhase.failed]);
     expect(failed['counts'], {'Connect failed, Roku': 1});
+
+    final off = await saved([SessionPhase.failed], answers: false);
+    expect(off['counts'], {'TV off or away': 1});
+
+    final dropped = await saved([SessionPhase.ready, SessionPhase.failed]);
+    expect(dropped['counts'], containsPair('Connection dropped', 1));
+
+    final switchedOff = await saved([
+      SessionPhase.ready,
+      SessionPhase.failed,
+    ], answers: false);
+    expect(switchedOff['counts'], containsPair('TV off or away', 1));
+    expect(switchedOff['counts'], isNot(contains('Connection dropped')));
 
     final preview = await saved([
       SessionPhase.ready,
@@ -262,7 +281,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the sidebar switch turns sharing off', (tester) async {
+  testWidgets('the settings switch asks before turning sharing off', (tester) async {
     SharedPreferences.setMockInitialValues({
     'farly.stats': _saved,
     'farly.statsOff': false,
@@ -286,7 +305,17 @@ void main() {
     // The saved TV still fits above the actions on a small phone.
     expect(find.text('Den').hitTestable(), findsWidgets);
 
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Share anonymous stats'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stay tuned'));
+    await tester.pumpAndSettle();
+    expect(appStats.sharing, isTrue);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn off'));
     await tester.pumpAndSettle();
     expect(appStats.sharing, isFalse);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);

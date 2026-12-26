@@ -620,6 +620,8 @@ class _AtvLink {
         onBadCertificate: (_) => true,
         timeout: timeout,
       );
+      // A TV that goes away mid-write reports here too; listen() handles it.
+      socket.done.ignore();
       return _AtvLink(socket);
     } catch (_) {
       return null;

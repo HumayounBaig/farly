@@ -13,6 +13,7 @@ import 'storage/layout_store.dart';
 import 'storage/shortcut_store.dart';
 import 'theme/farly_theme.dart';
 import 'widgets/keys.dart';
+import 'widgets/new_year_sparkles.dart';
 import 'models/farly_device.dart';
 
 class FarlyApp extends StatefulWidget {
@@ -74,10 +75,12 @@ class _FarlyAppState extends State<FarlyApp> {
       title: 'Farly',
       debugShowCheckedModeBanner: false,
       theme: farlyTheme(),
-      builder: (context, child) => _TestFlightBanner(
-        isTestFlight: widget.isTestFlight ?? StoreChannel.isTestFlight,
-        openStore: widget.openStore ?? StoreChannel.openStorePage,
-        child: child!,
+      builder: (context, child) => NewYearSparkles(
+        child: _TestFlightBanner(
+          isTestFlight: widget.isTestFlight ?? StoreChannel.isTestFlight,
+          openStore: widget.openStore ?? StoreChannel.openStorePage,
+          child: child!,
+        ),
       ),
       home: RoomPage(
         room: room,

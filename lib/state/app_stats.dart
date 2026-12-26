@@ -15,7 +15,7 @@ const _statsEndpoint = kReleaseMode && !kIsWeb
     : '';
 
 /// Anonymous counts and timings, sent at most once a day after the first-open
-/// notice, unless the user turns it off there or in the sidebar. A report carries no identifier. Names are fixed labels:
+/// notice, unless the user turns it off there or in Settings. A report carries no identifier. Names are fixed labels:
 /// never pass a TV name, address or anything the user typed. The server drops
 /// names it does not know, so add new ones to server/src/stats.mjs too.
 class AppStats {

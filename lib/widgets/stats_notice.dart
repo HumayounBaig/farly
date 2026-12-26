@@ -29,7 +29,7 @@ Future<bool> maybeShowStatsNotice(BuildContext context) async {
             ),
             const SizedBox(height: 8),
             Text(
-              'They show what to fix, like slow screens or TVs that fail to connect. Nothing identifies you, and what you type is never included. You can change this any time in the sidebar.',
+              'They show what to fix, like slow screens or TVs that fail to connect. Nothing identifies you, and what you type is never included. You can change this any time in Settings, in the sidebar.',
               style: Theme.of(sheet).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),

@@ -19,7 +19,7 @@ WORKS WITH
 The scan also recognizes Apple TV, Chromecast, Sony Bravia and Broadlink hubs, and tells you plainly when Farly cannot control one yet.
 
 STAYS ON YOUR WI-FI
-Commands go straight from your phone to your TV over your own network. They never pass through a server. Farly shares anonymous usage stats to help improve it, and you can turn that off in the sidebar. The location permission is used only to read the Wi-Fi name, because Android shows it only to apps with that permission. Your location is never read or stored.
+Commands go straight from your phone to your TV over your own network. They never pass through a server. Farly shares anonymous usage stats to help improve it, and you can turn that off in Settings. The location permission is used only to read the Wi-Fi name, because Android shows it only to apps with that permission. Your location is never read or stored.
 
 MAC MENU BAR (COMING SOON)
 Share your saved TVs with Farly for Mac using a 6-digit code, and control your TV from the menu bar on your Mac.

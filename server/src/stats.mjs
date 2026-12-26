@@ -3,7 +3,7 @@ export const BRANDS = ['Samsung', 'LG', 'Roku', 'Android TV', 'Apple TV', 'Chrom
 const COUNTS = new Set([
   'App starts', 'Frames', 'Slow frames',
   'Scans, found', 'Scans, nothing found', 'Scans, stopped early',
-  'Connection dropped', 'Keys sent', 'Keys failed', 'Apps opened', 'Text typed',
+  'Connection dropped', 'TV off or away', 'Keys sent', 'Keys failed', 'Apps opened', 'Text typed',
   ...BRANDS.flatMap((b) => [`Connected, ${b}`, `Connect failed, ${b}`]),
 ]);
 export const TIMINGS = ['App start', 'Scan', 'Key press', ...BRANDS.map((b) => `Connect, ${b}`)];

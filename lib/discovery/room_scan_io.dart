@@ -107,7 +107,7 @@ Future<void> _ssdp(Map<String, FarlyDevice> byHost) async {
           InternetAddress.tryParse(host) != null &&
           !locationMatchesSender(host, datagram.address.address);
       if (!spoofed) putBetterDevice(byHost, device);
-    });
+    }, onError: (_) {}); // each packet the phone cannot send, e.g. off Wi-Fi
     // UDP is lossy: send the batch twice inside the window.
     await Future<void>.delayed(const Duration(seconds: 1));
     search();
@@ -195,7 +195,7 @@ Future<void> _broadlink(Map<String, FarlyDevice> byHost) async {
           source: 'broadlink',
         ),
       );
-    });
+    }, onError: (_) {});
     await Future<void>.delayed(const Duration(seconds: 1));
     hello();
     await Future<void>.delayed(const Duration(seconds: 1));

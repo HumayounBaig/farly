@@ -1,6 +1,7 @@
 import Flutter
 import StoreKit
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, SKStoreProductViewControllerDelegate {
@@ -54,9 +55,43 @@ import UIKit
         self?.presentStorePage(result)
       case "share":
         self?.presentShareSheet(call.arguments as? String ?? "", result)
+      case "setChristmasIcon":
+        let name = call.arguments as? Bool == true ? "AppIconChristmas" : nil
+        // iOS shows an alert on every call, even one that changes nothing.
+        guard UIApplication.shared.alternateIconName != name else { return result(nil) }
+        UIApplication.shared.setAlternateIconName(name) { error in
+          DispatchQueue.main.async {
+            result(error.map {
+              FlutterError(code: "icon_failed", message: $0.localizedDescription, details: nil)
+            })
+          }
+        }
+      case "wishNewYear":
+        self?.wishNewYear(call.arguments as? Int, result)
       default:
         result(FlutterMethodNotImplemented)
       }
+    }
+  }
+
+  private func wishNewYear(_ year: Int?, _ result: @escaping FlutterResult) {
+    let center = UNUserNotificationCenter.current()
+    guard let year = year else {
+      center.removePendingNotificationRequests(withIdentifiers: ["new-year"])
+      return result(nil)
+    }
+    center.requestAuthorization(options: [.alert]) { granted, _ in
+      if granted {
+        let content = UNMutableNotificationContent()
+        content.title = "Happy New Year! 🎉"
+        content.body = "Here's to \(year) and never losing the remote."
+        // Wall-clock time, so it is midnight wherever the phone is.
+        let midnight = DateComponents(year: year, month: 1, day: 1, hour: 0, minute: 0)
+        center.add(UNNotificationRequest(
+          identifier: "new-year", content: content,
+          trigger: UNCalendarNotificationTrigger(dateMatching: midnight, repeats: false)))
+      }
+      DispatchQueue.main.async { result(nil) }
     }
   }
 
