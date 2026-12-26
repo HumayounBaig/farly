@@ -85,8 +85,11 @@ import UserNotifications
         let content = UNMutableNotificationContent()
         content.title = "Happy New Year! 🎉"
         content.body = "Here's to \(year) and never losing the remote."
-        // Wall-clock time, so it is midnight wherever the phone is.
-        let midnight = DateComponents(year: year, month: 1, day: 1, hour: 0, minute: 0)
+        // Wall-clock time, so it is midnight wherever the phone is. The calendar is
+        // named because the phone's own may number years differently.
+        let midnight = DateComponents(
+          calendar: Calendar(identifier: .gregorian),
+          year: year, month: 1, day: 1, hour: 0, minute: 0)
         center.add(UNNotificationRequest(
           identifier: "new-year", content: content,
           trigger: UNCalendarNotificationTrigger(dateMatching: midnight, repeats: false)))
