@@ -8,12 +8,16 @@
 <meta name="description" content="Farly scans your Wi-Fi for TVs and turns your phone into the remote. Free, open source, no account.">
 <meta property="og:title" content="Farly: your phone is the TV remote">
 <meta property="og:description" content="Farly scans your Wi-Fi for TVs and turns your phone into the remote. Free, open source, no account.">
-<meta property="og:image" content="farly-icon.png">
+<meta property="og:image" content="https://humayounbaig.github.io/farly/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1412">
 <link rel="icon" href="farly-icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<script>if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) document.documentElement.classList.add("anim");</script>
 </head>
-<body>
+<body class="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol><symbol id="android" viewBox="0 0 24 24"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></symbol></svg>
 <div class="wrap">
 <header class="top">
   <a class="brand" href="index.html"><img src="farly-icon.png" alt="">Farly</a>
@@ -22,25 +26,83 @@
 <main>
 
 <section class="hero">
-  <div>
-    <h1>Your phone<br><span>is the remote.</span></h1>
-    <p class="lede">One tap scans your Wi-Fi for TVs, then opens a remote. No account, no cloud, free and open source.</p>
-    <div class="actions">
-      <a class="btn primary" href="https://apps.apple.com/app/id6820529147">Get it on the App Store</a>
-      <a class="btn ghost" href="https://github.com/HumayounBaig/farly">View the source</a>
+  <h1>Your phone <span>is the remote.</span></h1>
+  <div class="intro">
+    <p class="lede">Farly finds the TVs on your Wi-Fi and puts you in charge of them. Free, open source, no account.</p>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6820529147"><svg aria-hidden="true"><use href="#apple"/></svg><span><small>Download on the</small> App Store</span></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=app.getfarly.farly"><svg aria-hidden="true"><use href="#android"/></svg><span><small>Get it on</small> Google Play</span></a>
     </div>
-    <p class="note">Free on the App Store for iPhone and iPad. Mac coming soon.</p>
   </div>
-  <div class="phone"><video src="intro.mp4" poster="intro-poster.png" autoplay muted loop playsinline aria-label="Farly app preview"></video></div>
+
+  <div class="room" id="room">
+    <div class="tv">
+      <div class="screen" id="screen">
+        <div class="show sunset">
+          <div class="sun"></div><div class="sea"><i></i><i></i><i></i></div>
+          <p class="big">Go on, press something.</p>
+        </div>
+        <div class="show" hidden>
+          <p class="big">Four TVs. One tap.</p>
+          <ul class="rooms"><li>Living room<small>Roku</small></li><li>Bedroom<small>Samsung</small></li><li>Game room<small>LG</small></li><li>Kitchen<small>Android TV</small></li></ul>
+        </div>
+        <div class="show" hidden>
+          <p class="big">Search without the arrow-key marathon.</p>
+          <p class="field" id="field">wildlife documentary</p>
+        </div>
+        <div class="show" hidden>
+          <p class="big">Your sofa. Your rules.</p>
+          <p class="sub">Reorder the remote and hide the parts you never use.</p>
+          <ul class="swap" aria-hidden="true"><li>Apps</li><li>Volume</li><li>D-pad</li></ul>
+        </div>
+        <div class="osd" id="osd" aria-hidden="true"><span id="osd-text"></span><b></b></div>
+      </div>
+    </div>
+    <div class="remote" role="group" aria-label="Try the remote">
+      <div class="row"><span>Living room</span><button type="button" data-key="power" aria-label="Power" class="power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button></div>
+      <div class="pad">
+        <button type="button" data-key="up" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
+        <button type="button" data-key="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" data-key="ok" aria-label="OK, play or pause" class="ok"></button>
+        <button type="button" data-key="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button type="button" data-key="down" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+      </div>
+      <div class="vol"><button type="button" data-key="vol-down" aria-label="Volume down">&minus;</button><span>Volume</span><button type="button" data-key="vol-up" aria-label="Volume up">+</button></div>
+    </div>
+    <p class="sr" id="status" role="status"></p>
+  </div>
 </section>
-<section class="grid" aria-label="Features">
-  <div class="card"><h3>One tap to find TVs</h3><p>Farly looks for televisions on the Wi-Fi you are on. If one hides, add it by address.</p></div>
-  <div class="card"><h3>Works with your TV</h3><p>Roku, Samsung, LG webOS and Android TV / Google TV, controlled over your own network.</p></div>
-  <div class="card"><h3>A full remote</h3><p>D-pad, volume, playback, home, back, input and a keyboard for TV search fields.</p></div>
-  <div class="card"><h3>Mac menu bar</h3><p>A small companion in your Mac menu bar. Import your saved TVs from your phone. Coming soon to TestFlight.</p></div>
-  <div class="card"><h3>Stays on your Wi-Fi</h3><p>Commands go straight from your device to the TV, never through a server. No account needed.</p></div>
-  <div class="card"><h3>Open source</h3><p>MIT licensed. Read the code, file an issue, or send a fix.</p></div>
+
+<section class="brands" aria-labelledby="brands-title">
+  <h2 id="brands-title">Already speaks your TV's language</h2>
+  <ul><li>Roku</li><li>Samsung</li><li>LG webOS</li><li>Android TV</li><li>Google TV</li></ul>
 </section>
+
+<section class="feature">
+  <div><h2>It finds the TV. You find the snacks.</h2><p>One tap looks for every television on your Wi-Fi. If one hides, add it by address. Farly remembers them all, room by room.</p></div>
+  <div class="crop"><img src="shot-home.webp" width="640" height="1391" loading="lazy" alt="Farly showing four TVs found on the Wi-Fi"></div>
+</section>
+<section class="feature flip">
+  <div><h2>Type like it's a phone. Because it is.</h2><p>Search for a show with your own keyboard instead of hopping across the TV's, one letter at a time.</p></div>
+  <div class="crop"><img src="shot-type.webp" width="640" height="1391" loading="lazy" alt="Typing a search for the TV in Farly"></div>
+</section>
+
+<section class="jump">
+  <h2>Skip to the good bit.</h2>
+  <p>Drag to the moment you want. Farly works out the presses and does them for you.</p>
+  <output id="jump-time" for="jump">45:03</output>
+  <input id="jump" type="range" min="0" max="6480" value="2703" aria-label="Jump to a point in the show">
+  <p class="presses" id="presses">42 skips of 30 seconds, from 24:10</p>
+</section>
+
+<section class="private">
+  <div class="inner">
+    <h2>Straight from your phone to your TV.</h2>
+    <div class="route" role="img" aria-label="Commands go from your phone, over your Wi-Fi, to your TV"><span>Your phone</span><i></i><span>Your Wi-Fi</span><i></i><span>Your TV</span></div>
+    <p>Commands go straight to the TV, never through a server. There is no account to make, and the code is <a href="https://github.com/HumayounBaig/farly">open for anyone to read</a>. The <a href="privacy.html">privacy page</a> covers the anonymous stats and how to turn them off.</p>
+  </div>
+</section>
+
 <section class="about" id="about" aria-labelledby="about-title">
   <img src="maker.jpg" alt="Humayoun Baig" width="120" height="120" loading="lazy">
   <div>
@@ -50,11 +112,129 @@
   </div>
 </section>
 
+<section class="last">
+  <h2>Let the old remote stay lost.</h2>
+  <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6820529147"><svg aria-hidden="true"><use href="#apple"/></svg><span><small>Download on the</small> App Store</span></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=app.getfarly.farly"><svg aria-hidden="true"><use href="#android"/></svg><span><small>Get it on</small> Google Play</span></a>
+    </div>
+  <p class="note">Free for iPhone, iPad and Android. A Mac menu bar companion is coming soon.</p>
+  <div class="sun" aria-hidden="true"></div>
+</section>
+
 </main>
 </div>
 <footer><div class="wrap">
   <div><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a><a href="coffee.html">Buy me a coffee</a><a href="license.html">License</a><a href="https://github.com/HumayounBaig/farly">Source</a></div>
   <div>&copy; 2026 Humayoun Baig &middot; MIT licensed</div>
 </div></footer>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const room = $("room"), shows = [...room.querySelectorAll(".show")];
+  const names = ["Sunset", "Find TVs", "Search", "Arrange"];
+  const anim = document.documentElement.classList.contains("anim");
+  let channel = 0, volume = 5, timer, typing, demo = anim;
+  const say = (text, level) => {
+    $("osd-text").textContent = text;
+    if (!demo) $("status").textContent = text;
+    $("osd").style.setProperty("--level", level ?? 0);
+    $("osd").classList.toggle("bar", level !== undefined);
+    $("osd").classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(() => $("osd").classList.remove("on"), 1600);
+  };
+  const query = $("field").textContent;
+  const type = (n) => {
+    $("field").textContent = query.slice(0, n);
+    if (n < query.length) typing = setTimeout(type, 75, n + 1);
+  };
+  const tune = (step) => {
+    room.classList.remove("paused");
+    channel = (channel + step + shows.length) % shows.length;
+    shows.forEach((show, i) => { show.hidden = i !== channel; });
+    clearTimeout(typing);
+    if (anim && channel === 2) type(0);
+    say(`${channel + 1}  ${names[channel]}`);
+  };
+  const turn = (step) => {
+    volume = Math.min(10, Math.max(0, volume + step));
+    room.style.setProperty("--volume", volume / 10);
+    say(`Volume ${volume}`, volume / 10);
+  };
+  const keys = {
+    power: () => say(room.classList.toggle("off") ? "TV off" : "TV on"),
+    ok: () => say(room.classList.toggle("paused") ? "Paused" : "Playing"),
+    left: () => tune(-1), up: () => tune(-1), right: () => tune(1), down: () => tune(1),
+    "vol-up": () => turn(1), "vol-down": () => turn(-1),
+  };
+  const press = (key) => {
+    const button = room.querySelector(`[data-key="${key}"]`);
+    button.classList.remove("press");
+    void button.offsetWidth; // restarts the ring when the same key repeats
+    button.classList.add("press");
+    if (key !== "power" && room.classList.contains("off")) key = "power";
+    keys[key]();
+  };
+  // The remote plays by itself until someone takes over.
+  const stop = () => { demo = false; };
+  room.addEventListener("focusin", stop);
+  room.addEventListener("click", (e) => {
+    const key = e.target.closest("[data-key]")?.dataset.key;
+    if (!key) return;
+    stop();
+    press(key);
+  });
+  const script = [["vol-up", 450], ["vol-up", 450], ["vol-up", 1400], ["right", 3400], ["right", 3800], ["right", 4200], ["right", 2600],
+    ["vol-down", 450], ["vol-down", 450], ["vol-down", 1800]];
+  let visible = true;
+  const play = (i) => {
+    if (!demo) return;
+    if (!visible) return setTimeout(play, 500, i);
+    press(script[i][0]);
+    setTimeout(play, script[i][1], (i + 1) % script.length);
+  };
+
+  const start = 24 * 60 + 10;
+  const clock = (s) => [s >= 3600 && Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
+    .filter((n) => n !== false).map((n, i) => (i ? String(n).padStart(2, "0") : n)).join(":");
+  const jump = () => {
+    const to = +$("jump").value, n = Math.round(Math.abs(to - start) / 30);
+    $("jump-time").textContent = clock(to);
+    $("jump").setAttribute("aria-valuetext", clock(to));
+    $("jump").style.setProperty("--at", `${to / 64.8}%`);
+    $("presses").textContent = `${n} ${n === 1 ? "skip" : "skips"} of 30 seconds${to < start ? " back" : ""}, from 24:10`;
+  };
+  let sliding;
+  $("jump").addEventListener("input", () => { cancelAnimationFrame(sliding); jump(); });
+
+  if (anim) {
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(room);
+    room.classList.add("off");
+    setTimeout(() => room.classList.remove("off"), 700);
+    setTimeout(play, 3400, 0);
+
+    const target = +$("jump").value;
+    $("jump").value = start;
+    const slide = (begin) => {
+      const step = (now) => {
+        const t = Math.min(1, Math.max(0, (now - begin) / 2000));
+        $("jump").value = start + (target - start) * (1 - (1 - t) ** 3);
+        jump();
+        if (t < 1) sliding = requestAnimationFrame(step);
+      };
+      sliding = requestAnimationFrame(step);
+    };
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      e.target.classList.add("in");
+      if (e.target.id === "jump-time") slide(performance.now());
+    }), { threshold: 0.25 });
+    document.querySelectorAll(".brands, .feature > *, .jump > h2, #jump-time, .private .inner > *, .about, .last").forEach((el) => seen.observe(el));
+  }
+  jump();
+})();
+</script>
 </body>
 </html>
