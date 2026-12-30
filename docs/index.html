@@ -90,9 +90,9 @@
 <section class="jump">
   <h2>Skip to the good bit.</h2>
   <p>Drag to the moment you want. Farly works out the presses and does them for you.</p>
-  <output id="jump-time" for="jump">45:03</output>
+  <output id="jump-time" for="jump" aria-live="off">45:03</output>
   <input id="jump" type="range" min="0" max="6480" value="2703" aria-label="Jump to a point in the show">
-  <p class="presses" id="presses">42 skips of 30 seconds, from 24:10</p>
+  <p class="presses" id="presses">About 42 skips of 30 seconds, from 24:10</p>
 </section>
 
 <section class="private">
@@ -203,10 +203,10 @@
     $("jump-time").textContent = clock(to);
     $("jump").setAttribute("aria-valuetext", clock(to));
     $("jump").style.setProperty("--at", `${to / 64.8}%`);
-    $("presses").textContent = `${n} ${n === 1 ? "skip" : "skips"} of 30 seconds${to < start ? " back" : ""}, from 24:10`;
+    $("presses").textContent = `About ${n} ${n === 1 ? "skip" : "skips"} of 30 seconds${to < start ? " back" : ""}, from 24:10`;
   };
-  let sliding;
-  $("jump").addEventListener("input", () => { cancelAnimationFrame(sliding); jump(); });
+  let sliding, touched = false;
+  $("jump").addEventListener("input", () => { touched = true; cancelAnimationFrame(sliding); jump(); });
 
   if (anim) {
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(room);
@@ -229,7 +229,7 @@
       if (!e.isIntersecting) return;
       seen.unobserve(e.target);
       e.target.classList.add("in");
-      if (e.target.id === "jump-time") slide(performance.now());
+      if (e.target.id === "jump-time" && !touched) slide(performance.now());
     }), { threshold: 0.25 });
     document.querySelectorAll(".brands, .feature > *, .jump > h2, #jump-time, .private .inner > *, .about, .last").forEach((el) => seen.observe(el));
   }

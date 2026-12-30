@@ -177,4 +177,4 @@ html, .home { overflow-x: clip; }
   .about { flex-direction: column; align-items: flex-start; gap: 28px; padding: 80px 0; }
   .about img { width: 120px; height: 120px; }
 }
-@media (prefers-reduced-motion: reduce) { .home * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; } }
