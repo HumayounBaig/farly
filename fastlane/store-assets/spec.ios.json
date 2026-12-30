@@ -1,0 +1,290 @@
+{
+ "bg": [
+  "#F2AC5C",
+  "#F2AC5C"
+ ],
+ "fg": "#14292A",
+ "accent": "#E8923A",
+ "select": "#C96F1E",
+ "frame": "#0B110F",
+ "headSize": 0.1,
+ "screens": [
+  {
+   "head": "Lost the remote? **Use your phone.**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "One tap finds **your TVs**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "Type to **search** …",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "… slide to **skip**",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "Your keys, **your order** …",
+   "fg": "#14292A"
+  },
+  {
+   "head": "… your TVs, **every home**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "**No account.** No ads.",
+   "fg": "#F6F1E8",
+   "sub": "Commands go straight to your TV over your own Wi‑Fi."
+  }
+ ],
+ "layers": [
+  {
+   "type": "panel",
+   "x": 0,
+   "w": 2,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 2,
+   "w": 2,
+   "css": "linear-gradient(170deg,#1F4A47 0%,#14292A 52%,#0B110F 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 4,
+   "w": 2,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 6,
+   "w": 1,
+   "css": "linear-gradient(170deg,#1F4A47 0%,#14292A 52%,#0B110F 100%)"
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 1,
+   "y": 0.45732217573221756,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 1,
+   "y": 0.2870292887029288,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-amber.svg",
+   "x": 3,
+   "y": 0.45732217573221756,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-amber.svg",
+   "x": 3,
+   "y": 0.2870292887029288,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 5,
+   "y": 0.45732217573221756,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 5,
+   "y": 0.2870292887029288,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-amber.svg",
+   "x": 6.5,
+   "y": 0.2870292887029288,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/03_pad.webp",
+   "x": 0.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": -3,
+   "popouts": [
+    {
+     "crop": [
+      0.205,
+      0.603,
+      0.745,
+      0.34
+     ],
+     "scale": 1.2,
+     "dy": -0.09,
+     "radius": 0.07
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/01_home.webp",
+   "x": 1.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.02,
+      0.362,
+      0.96,
+      0.385
+     ],
+     "scale": 1.1,
+     "dy": -0.04,
+     "radius": 0.05
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/05_typed.webp",
+   "x": 2.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.048,
+      0.701,
+      0.904,
+      0.069
+     ],
+     "scale": 1.16,
+     "dy": 0,
+     "radius": 0.045
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/06_timeline.webp",
+   "x": 3.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.01,
+      0.645,
+      0.98,
+      0.113
+     ],
+     "scale": 1.1,
+     "dy": 0,
+     "radius": 0.04
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/07_arrange.webp",
+   "x": 4.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": 3,
+   "popouts": [
+    {
+     "crop": [
+      0.04,
+      0.641,
+      0.92,
+      0.066
+     ],
+     "scale": 1.17,
+     "dy": 0,
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/02_saved.webp",
+   "x": 5.5,
+   "y": 0.235,
+   "w": 0.76,
+   "z": 3,
+   "rotate": -2,
+   "popouts": [
+    {
+     "crop": [
+      0.02,
+      0.523,
+      0.72,
+      0.115
+     ],
+     "scale": 1.22,
+     "dy": 0,
+     "radius": 0.045
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "src": "raw/ios/03_pad.webp",
+   "x": 6.5,
+   "y": 0.32499999999999996,
+   "w": 0.76,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.03,
+      0.372,
+      0.94,
+      0.17
+     ],
+     "scale": 1.15,
+     "dy": 0.12,
+     "radius": 0.05
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "chip",
+   "text": "Open source",
+   "icon": "check",
+   "x": 6.5,
+   "y": 0.27999999999999997,
+   "size": 0.045,
+   "z": 6
+  }
+ ]
+}
