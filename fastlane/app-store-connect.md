@@ -1,6 +1,6 @@
 # App Store Connect answers for Farly (iOS 1.0)
 
-Listing text is in `metadata/ios/en-US/` (fastlane `deliver` layout). Screenshots are in `screenshots/en-US/`: `iphone69-*` (1320x2868, 6.9" iPhone) and `ipad13-*` (2064x2752, 13" iPad). Apple scales them down for smaller devices.
+Listing text is in `metadata/ios/en-US/` (fastlane `deliver` layout). Screenshots are in `screenshots/en-US/`: `iphone69_*` (1320x2868), `iphone63_*` (1206x2622, required) and `ipad13_*` (2064x2752, required). The preview video is `app_previews/en-US/iphone-preview.mp4` (886x1920). Sources and `render.sh` are in `store-assets/`; captures come from `tool/store_demo.dart`.
 
 ## App information
 

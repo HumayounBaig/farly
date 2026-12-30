@@ -13,7 +13,20 @@ Listing text and graphics live in `metadata/android/en-US/` (fastlane `supply` l
 | Website | https://humayounbaig.github.io/farly/ |
 | Privacy policy | https://humayounbaig.github.io/farly/privacy.html |
 
-Graphics: `images/icon.png` (512x512) and `images/featureGraphic.png` (1024x500). You still need **2 to 8 phone screenshots** (16:9 or 9:16, at least 1080px on the short side is safest). Capture the home screen, the pad, the keyboard and the saved-devices sidebar on a real phone.
+Graphics: `images/icon.png` (512x512) and `images/featureGraphic.png` (1024x500). Screenshots are in `images/phoneScreenshots/` (7) and `images/tenInchScreenshots/` (5), all 1080x1920. Sources and `render.sh` are in `store-assets/`. To use `store-assets/play-promo-1080x1920.mp4`, upload it to YouTube (public or unlisted, ads off) and paste the URL.
+
+Alt text:
+
+| File | Alt text |
+|---|---|
+| `featureGraphic` | Farly direction pad beside the words Every room, one remote |
+| `phone_01`, `tablet_01` | Remote screen with direction pad, volume, play and app buttons |
+| `phone_02`, `tablet_02` | List of four TVs found on the home Wi-Fi |
+| `phone_03`, `tablet_03` | Typing a search for the TV on the phone or tablet |
+| `phone_04`, `tablet_04` | Slider that jumps to a point in the video |
+| `phone_05`, `tablet_05` | Arrange mode for reordering and hiding remote keys |
+| `phone_06` | Saved TVs on this Wi-Fi and at a beach house |
+| `phone_07` | Remote with play and menu keys, no account and no ads |
 
 ## App content (Policy > App content)
 

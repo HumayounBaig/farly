@@ -1,0 +1,213 @@
+{
+ "bg": [
+  "#F2AC5C",
+  "#F2AC5C"
+ ],
+ "fg": "#14292A",
+ "accent": "#E8923A",
+ "select": "#C96F1E",
+ "frame": "#0B110F",
+ "headSize": 0.085,
+ "screens": [
+  {
+   "head": "Lost the remote? **Use your tablet.**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "One tap finds **your TVs**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "Type to **search** …",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "… slide to **skip**",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "Your keys, **your order**",
+   "fg": "#14292A"
+  }
+ ],
+ "layers": [
+  {
+   "type": "panel",
+   "x": 0,
+   "w": 2,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 2,
+   "w": 2,
+   "css": "linear-gradient(170deg,#1F4A47 0%,#14292A 52%,#0B110F 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 4,
+   "w": 1,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 1,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 1,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-amber.svg",
+   "x": 3,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-amber.svg",
+   "x": 3,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 5,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 5,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "card",
+   "src": "raw/tablet/03_pad.webp",
+   "x": 0.5,
+   "y": 0.225,
+   "w": 0.8,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.2,
+      0.727,
+      0.602,
+      0.237
+     ],
+     "scale": 1.4,
+     "dy": -0.1,
+     "radius": 0.05
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/tablet/01_home.webp",
+   "x": 1.5,
+   "y": 0.225,
+   "w": 0.8,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.18,
+      0.577,
+      0.64,
+      0.25
+     ],
+     "scale": 1.35,
+     "dy": -0.12,
+     "radius": 0.035
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/tablet/05_typed.webp",
+   "x": 2.5,
+   "y": 0.225,
+   "w": 0.8,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.101,
+      0.694,
+      0.8,
+      0.281
+     ],
+     "scale": 1.15,
+     "dy": -0.08,
+     "radius": 0.046
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "card",
+   "src": "raw/tablet/06_timeline.webp",
+   "x": 3.5,
+   "y": 0.225,
+   "w": 0.8,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.1,
+      0.702,
+      0.798,
+      0.273
+     ],
+     "scale": 1.15,
+     "dy": -0.08,
+     "radius": 0.046
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "card",
+   "src": "raw/tablet/07_arrange.webp",
+   "x": 4.5,
+   "y": 0.225,
+   "w": 0.8,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.196,
+      0.355,
+      0.612,
+      0.267
+     ],
+     "scale": 1.4,
+     "dy": 0.05,
+     "radius": 0.035
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+ "bg": [
+  "#F2AC5C",
+  "#F2AC5C"
+ ],
+ "fg": "#14292A",
+ "accent": "#E8923A",
+ "select": "#C96F1E",
+ "frame": "#0B110F",
+ "headSize": 0.1,
+ "screens": [
+  {
+   "head": "Lost the remote? **Use your phone.**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "One tap finds **your TVs**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "Type to **search** …",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "… slide to **skip**",
+   "fg": "#F6F1E8"
+  },
+  {
+   "head": "Your keys, **your order** …",
+   "fg": "#14292A"
+  },
+  {
+   "head": "… your TVs, **every home**",
+   "fg": "#14292A"
+  },
+  {
+   "head": "**No account.** No ads.",
+   "fg": "#F6F1E8",
+   "sub": "Commands go straight to your TV over your own Wi‑Fi."
+  }
+ ],
+ "layers": [
+  {
+   "type": "panel",
+   "x": 0,
+   "w": 2,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 2,
+   "w": 2,
+   "css": "linear-gradient(170deg,#1F4A47 0%,#14292A 52%,#0B110F 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 4,
+   "w": 2,
+   "css": "linear-gradient(170deg,#FFCF8E 0%,#F2AC5C 48%,#E8923A 100%)"
+  },
+  {
+   "type": "panel",
+   "x": 6,
+   "w": 1,
+   "css": "linear-gradient(170deg,#1F4A47 0%,#14292A 52%,#0B110F 100%)"
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 1,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 1,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-amber.svg",
+   "x": 3,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-amber.svg",
+   "x": 3,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/sun-light.svg",
+   "x": 5,
+   "y": 0.425625,
+   "w": 0.62,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-light.svg",
+   "x": 5,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "art",
+   "src": "art/rings-amber.svg",
+   "x": 6.5,
+   "y": 0.21749999999999997,
+   "w": 1.36,
+   "z": 1
+  },
+  {
+   "type": "card",
+   "src": "raw/android/03_pad.webp",
+   "x": 0.5,
+   "y": 0.245,
+   "w": 0.74,
+   "z": 3,
+   "rotate": -3,
+   "popouts": [
+    {
+     "crop": [
+      0.2,
+      0.629,
+      0.751,
+      0.327
+     ],
+     "scale": 1.2,
+     "dy": -0.09,
+     "radius": 0.07
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/android/01_home.webp",
+   "x": 1.5,
+   "y": 0.245,
+   "w": 0.74,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.02,
+      0.4,
+      0.96,
+      0.37
+     ],
+     "scale": 1.1,
+     "dy": -0.03,
+     "radius": 0.05
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/android/05_typed.webp",
+   "x": 2.5,
+   "y": 0.155,
+   "w": 0.74,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.049,
+      0.726,
+      0.902,
+      0.064
+     ],
+     "scale": 1.15,
+     "dy": 0,
+     "radius": 0.045
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "card",
+   "src": "raw/android/06_timeline.webp",
+   "x": 3.5,
+   "y": 0.155,
+   "w": 0.74,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.01,
+      0.668,
+      0.98,
+      0.112
+     ],
+     "scale": 1.1,
+     "dy": 0,
+     "radius": 0.04
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "card",
+   "src": "raw/android/07_arrange.webp",
+   "x": 4.5,
+   "y": 0.245,
+   "w": 0.74,
+   "z": 3,
+   "rotate": 3,
+   "popouts": [
+    {
+     "crop": [
+      0.04,
+      0.6,
+      0.92,
+      0.062
+     ],
+     "scale": 1.17,
+     "dy": 0,
+     "radius": 0.03
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/android/02_saved.webp",
+   "x": 5.5,
+   "y": 0.245,
+   "w": 0.74,
+   "z": 3,
+   "rotate": -2,
+   "popouts": [
+    {
+     "crop": [
+      0.02,
+      0.488,
+      0.72,
+      0.112
+     ],
+     "scale": 1.22,
+     "dy": 0,
+     "radius": 0.045
+    }
+   ]
+  },
+  {
+   "type": "card",
+   "src": "raw/android/03_pad.webp",
+   "x": 6.5,
+   "y": 0.33499999999999996,
+   "w": 0.74,
+   "z": 3,
+   "rotate": 0,
+   "popouts": [
+    {
+     "crop": [
+      0.03,
+      0.413,
+      0.94,
+      0.158
+     ],
+     "scale": 1.15,
+     "dy": 0.1,
+     "radius": 0.05
+    }
+   ],
+   "rim": "rgba(255,220,168,.32)"
+  },
+  {
+   "type": "chip",
+   "text": "Open source",
+   "icon": "check",
+   "x": 6.5,
+   "y": 0.29,
+   "size": 0.045,
+   "z": 6
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+Connected ("panorama") screenshot set: ONE canvas N screens wide, rendered once per screen with an offset,
+so photos, UI and doodles cross from one screenshot into the next without a visible seam.
+Filled in by scripts/panorama.sh (it injects window.SPEC). Spec format: templates/panorama.example.json.
+Units: layer x = centre, in screens (0.5 = middle of screen 1, 1.0 = the cut between 1 and 2);
+       y = top, as a fraction of the height; w = width, in screens.
+phone/card "popouts": [{crop:[x,y,w,h], scale, dx, dy, rotate}] lifts that region of the SAME capture out, enlarged, in place
+       (crop = fractions of the capture; dx/dy nudge it, as fractions of its own width/height).
+phone/card "blur": [[x,y,w,h], ...] softens those regions so the pop-outs stand out.
+badge (kind check|cross), icon (name, see ICON), chip (text, icon, selected) float anywhere.
+screens "title": one huge word above "head". Top-level "frame": phone body colour.
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow:hidden;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Roboto,"Noto Sans","Liberation Sans","DejaVu Sans",Arial,sans-serif}
+  #view{position:relative;overflow:hidden}
+  #c{position:absolute;top:0}
+  .l{position:absolute}
+  .l img,.l svg{display:block;width:100%;height:auto}
+  .phone{background:#1b1a2b;box-shadow:0 30px 80px rgba(0,0,0,.28)}
+  .card img,.photo img{box-shadow:0 24px 60px rgba(0,0,0,.26)}
+  .photo img{border:solid #fff}
+  .note{font-family:"Bradley Hand","Noteworthy","Segoe Print","Comic Neue","Comic Sans MS",cursive;font-weight:700;text-align:center;line-height:1.05}
+  .head{position:absolute;text-align:center;font-weight:500;line-height:1.14;letter-spacing:-.02em;text-wrap:balance;z-index:50}
+  .head b{font-weight:800}
+  .title{display:block;font-size:1.75em;font-weight:800;line-height:1.05}
+  .lift{position:absolute;overflow:hidden;background:#17221f;outline:2px solid rgba(255,220,168,.35);box-shadow:0 26px 60px rgba(10,20,60,.34)}
+  .l .lift img{position:absolute;max-width:none;box-shadow:none;border-radius:0}
+  .soft{position:absolute;overflow:hidden}
+  .soft img{filter:blur(9px)}
+  .l .soft img{position:absolute;max-width:none;box-shadow:none;border-radius:0}
+  .bubble,.badge{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 44px rgba(10,20,60,.3)}
+  .l.bubble svg{width:56%}
+  .l.badge svg{width:62%}
+  .pill{display:flex;align-items:center;justify-content:center;gap:.45em;border-radius:999px;font-weight:700;white-space:nowrap;padding:.62em .9em;background:#fff;color:#14142b;box-shadow:0 18px 44px rgba(10,20,60,.3)}
+  .pill.on{background:var(--select);color:#fff}
+  .l.pill svg{width:1.15em;flex:none}
+  .sub{display:block;font-size:.5em;font-weight:500;opacity:.8;margin-top:.5em}
+</style>
+<div id="view"><div id="c"></div></div>
+<script>/*SPEC*/</script>
+<script>
+const S=window.SPEC, i=+new URLSearchParams(location.search).get('i')||0;
+const W=S.size[0], H=S.size[1], N=S.screens.length;
+const view=document.getElementById('view'), c=document.getElementById('c');
+view.style.cssText=`width:${W}px;height:${H}px`;
+const bg=S.bg||['#e6e1e1','#f2c3cb'], fg=S.fg||'#1f1d33', accent=S.accent||'#c23b4a';
+c.style.cssText=`width:${W*N}px;height:${H}px;left:${-i*W}px;color:${fg};background:linear-gradient(175deg,${bg[0]} 45%,${bg[1]})`;
+const DOODLE={
+  star:'M50 6 L63 92 L8 34 L94 40 L22 90 Z',
+  sparkle:'M50 4 C54 34 64 46 90 50 C64 54 54 66 50 96 C46 66 36 54 10 50 C36 46 46 34 50 4 Z',
+  arrow:'M14 92 C8 52 34 24 82 20 M60 6 L84 20 L66 42'
+};
+const ICON={
+  check:'M20 52 L42 74 L82 30', cross:'M28 28 L72 72 M72 28 L28 72',
+  video:'M10 28 H64 V72 H10 Z M64 44 L90 30 V70 L64 56', photo:'M12 18 H88 V82 H12 Z M12 68 L36 46 L56 64 L70 52 L88 68 M66 34 h.1',
+  trash:'M16 26 H84 M38 26 V14 H62 V26 M24 26 L30 88 H70 L76 26 M42 42 V72 M58 42 V72',
+  lock:'M22 46 H78 V88 H22 Z M34 46 V32 C34 8 66 8 66 32 V46', compress:'M14 40 H40 V14 M86 40 H60 V14 M14 60 H40 V86 M86 60 H60 V86',
+  share:'M50 66 V12 M30 30 L50 12 L70 30 M22 50 V88 H78 V50', sparkle:DOODLE.sparkle
+};
+const svg=(name,colour,sw=8)=>`<svg viewBox="0 0 100 100" fill="none" stroke="${colour}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[name]||ICON.check}"/></svg>`;
+const select=S.select||'#1677ff';
+document.documentElement.style.setProperty('--select',select);
+function lift(el,L,im,w,pad){
+  const iw=w-2*pad, ih=iw*im.naturalHeight/im.naturalWidth;
+  const piece=(cls,crop,scale)=>{
+    const [x,y,cw,ch]=crop, box=document.createElement('div'), copy=document.createElement('img');
+    box.className=cls; copy.src=L.src;
+    const bw=cw*iw*scale, bh=ch*ih*scale;
+    box.style.cssText=`width:${bw}px;height:${bh}px;left:${pad+x*iw-(bw-cw*iw)/2}px;top:${pad+y*ih-(bh-ch*ih)/2}px`;
+    copy.style.cssText=`width:${iw*scale}px;left:${-x*iw*scale}px;top:${-y*ih*scale}px`;
+    box.appendChild(copy); el.appendChild(box); return box;
+  };
+  for(const b of L.blur||[]) piece('soft',b,1);
+  for(const p of L.popouts||[]){
+    const box=piece('lift',p.crop,p.scale||1.14);
+    box.style.borderRadius=iw*(p.radius??0.045)+'px';
+    box.style.transform=`translate(${(p.dx||0)*100}%,${(p.dy||0)*100}%) rotate(${p.rotate||0}deg)`;
+  }
+}
+for(const L of S.layers||[]){
+  const el=document.createElement('div'); el.className='l '+L.type;
+  const w=(L.w||0.5)*W;
+  el.style.cssText=`width:${w}px;left:${L.x*W-w/2}px;top:${L.y*H}px;transform:rotate(${L.rotate||0}deg);z-index:${L.z||1}`;
+  if(L.type==='panel'){ el.style.cssText=`left:${L.x*W}px;width:${L.w*W}px;top:0;height:${H}px;z-index:0;background:${L.css}`;
+  } else if(L.type==='art'){ el.innerHTML=`<img src="${L.src}">`;
+  } else if(L.type==='doodle'){
+    el.innerHTML=`<svg viewBox="0 0 100 100" fill="none" stroke="${L.color||accent}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="${DOODLE[L.shape]||DOODLE.sparkle}"/></svg>`;
+  } else if(L.type==='badge'){
+    el.style.background=L.color||(L.kind==='cross'?'#e8303a':select);
+    el.innerHTML=svg(L.kind==='cross'?'cross':'check','#fff',11);
+  } else if(L.type==='icon'){
+    el.classList.add('bubble'); el.style.background=L.bg||'#fff';
+    el.innerHTML=svg(L.name,L.color||select,7);
+  } else if(L.type==='chip'){
+    el.classList.add('pill'); if(L.selected) el.classList.add('on');
+    el.style.fontSize=(L.size||0.042)*W+'px'; el.style.width='max-content'; el.style.left=L.x*W+'px';
+    el.style.transform=`translateX(-50%) rotate(${L.rotate||0}deg)`;
+    const tint=L.selected?'#fff':select;
+    if(L.icon) el.innerHTML=svg(L.icon,tint);
+    el.appendChild(document.createTextNode(L.text));
+    if(L.selected) el.insertAdjacentHTML('beforeend',svg('check','#fff',11));
+  } else if(L.type==='note'){
+    el.textContent=L.text; el.style.fontSize=(L.size||0.06)*W+'px'; el.style.color=L.color||fg;
+  } else {
+    const im=document.createElement('img'); im.src=L.src; el.appendChild(im);
+    const pad=L.type==='phone'?w*0.035:0;
+    if(L.popouts||L.blur) im.addEventListener('load',()=>lift(el,L,im,w,pad),{once:true});
+    if(L.type==='phone'){if(S.frame)el.style.background=S.frame;el.style.padding=pad+'px';el.style.borderRadius=w*0.12+'px';im.style.borderRadius=w*0.09+'px';if(L.round){el.style.borderRadius=w*L.round+'px';im.style.borderRadius=w*L.round*.62+'px'}}
+    if(L.rim) (L.type==='phone'?el:im).style.outline=`${W*.004}px solid ${L.rim}`;
+    if(L.type==='card') im.style.borderRadius=w*0.06+'px';
+    if(L.type==='photo') im.style.borderWidth=w*0.025+'px';
+  }
+  c.appendChild(el);
+}
+const heads=[];
+S.screens.forEach((s,k)=>{
+  const h=document.createElement('div'); h.className='head';
+  if(s.title){const e=document.createElement('span');e.className='title';e.textContent=s.title;h.appendChild(e)}
+  (s.head||'').split('**').forEach((part,n)=>{const e=document.createElement(n%2?'b':'span');e.textContent=part;h.appendChild(e)});
+  if(s.sub){const e=document.createElement('span');e.className='sub';e.textContent=s.sub;h.appendChild(e)}
+  h.style.cssText=`left:${k*W+W*0.06}px;width:${W*0.88}px;top:${H*0.045}px`;
+  if(s.fg) h.style.color=s.fg;
+  c.appendChild(h);
+  let fs=W*(S.headSize||0.09); h.style.fontSize=fs+'px';
+  while((h.offsetHeight>H*0.17 || h.scrollWidth>h.clientWidth) && fs>20){fs-=2;h.style.fontSize=fs+'px'}
+  heads.push(h);
+});
+const same=Math.min(...heads.map(h=>parseFloat(h.style.fontSize)));
+heads.forEach(h=>h.style.fontSize=same+'px');
+</script>
